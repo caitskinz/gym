@@ -2,113 +2,156 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Full Body Workout Split</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="theme-color" content="#FDF6FA">
+<title>Full Body Workout</title>
 <style>
-  @page {
-    size: A4;
-    margin: 15mm;
+  :root {
+    --accent: #FF2D78;
+    --accent-dark: #D6116B;
+    --gradient: linear-gradient(135deg, #FF3CAC 0%, #FF2D78 45%, #7C4DFF 100%);
+    --ink: #1A1A1A;
+    --muted: #6B7280;
+    --bg: #FDF6FA;
+    --card: #FFFFFF;
+    --line: #E7E9EC;
   }
-  * {
-    box-sizing: border-box;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
   }
   body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    color: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
     margin: 0;
     padding: 0;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  .header {
-    text-align: center;
-    margin-bottom: 24px;
-    border-bottom: 3px solid #1a1a1a;
-    padding-bottom: 14px;
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 18px 90px 18px;
+    padding-top: calc(20px + env(safe-area-inset-top));
   }
-  .header h1 {
-    font-size: 26px;
-    margin: 0 0 4px 0;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .header p {
-    margin: 0;
-    font-size: 13px;
-    color: #555;
-  }
-  .workouts {
+
+  /* Header */
+  .topbar {
     display: flex;
-    gap: 16px;
+    align-items: center;
     justify-content: space-between;
+    margin-bottom: 18px;
   }
-  .mobility-section {
+  .topbar h1 {
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-dark);
+  }
+  .streak .flame { font-size: 14px; }
+
+  /* Cycle progress dots */
+  .cycle-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin-bottom: 22px;
   }
-  .mobility-heading {
-    font-size: 16px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    text-align: center;
-    margin-bottom: 12px;
-  }
-  .mobility-columns {
+  .cycle-step {
     display: flex;
-    gap: 16px;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
   }
-  .mobility-card {
-    flex: 1;
-    border: 1.5px solid #999;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .mobility-title {
-    background: #eee;
-    text-align: center;
-    padding: 6px 8px;
+  .cycle-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 13px;
-    font-weight: bold;
-    text-transform: uppercase;
-    border-bottom: 1.5px solid #999;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.2s ease;
   }
-  .mobility-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .mobility-list li {
-    padding: 8px 10px;
-    border-bottom: 1px solid #e5e5e5;
-    font-size: 12px;
-    line-height: 1.35;
-  }
-  .mobility-list li:last-child {
-    border-bottom: none;
-  }
-  .mobility-name {
-    font-weight: 600;
-    display: block;
-  }
-  .mobility-target {
-    display: block;
-    color: #777;
-    font-size: 10.5px;
-    margin-top: 1px;
-  }
-  .workout-card {
-    flex: 1;
-    border: 2px solid #1a1a1a;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .workout-title {
-    background: #1a1a1a;
+  .cycle-step.active .cycle-dot {
+    background: var(--accent);
+    border-color: var(--accent);
     color: #fff;
-    text-align: center;
-    padding: 10px 8px;
-    font-size: 17px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
+    box-shadow: 0 4px 10px rgba(255,45,120,0.35);
+  }
+  .cycle-step.done .cycle-dot {
+    background: #FFE3F0;
+    border-color: #FFB8DA;
+    color: var(--accent-dark);
+  }
+  .cycle-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .cycle-line {
+    width: 24px;
+    height: 2px;
+    background: var(--line);
+    margin-bottom: 18px;
+  }
+
+  /* Main card */
+  .hero {
+    background: var(--gradient);
+    border-radius: 20px;
+    padding: 22px 20px;
+    color: #fff;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(255,45,120,0.3);
+  }
+  .hero .eyebrow {
+    font-size: 12px;
     text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.85;
+    margin: 0 0 4px 0;
+    font-weight: 600;
+  }
+  .hero h2 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.3px;
+  }
+  .hero .sub {
+    margin: 6px 0 0 0;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+    overflow: hidden;
   }
   .exercise-list {
     list-style: none;
@@ -116,212 +159,367 @@
     padding: 0;
   }
   .exercise-list li {
-    padding: 12px 10px;
-    border-bottom: 1px solid #ddd;
-    font-size: 13.5px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
     line-height: 1.3;
-  }
-  .exercise-list li:last-child {
-    border-bottom: none;
-  }
-  .exercise-name {
-    font-weight: 600;
-    display: block;
-  }
-  .sets-reps {
-    display: block;
-    color: #666;
-    font-size: 11.5px;
-    margin-top: 2px;
-  }
-  .footer-note {
-    margin-top: 18px;
-    text-align: center;
-    font-size: 11.5px;
-    color: #777;
-    border-top: 1px solid #ccc;
-    padding-top: 10px;
-  }
-  .stretches-section {
-    margin-top: 26px;
-  }
-  .stretches-heading {
-    font-size: 16px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    text-align: center;
-    margin-bottom: 12px;
-  }
-  .stretch-columns {
     display: flex;
-    gap: 16px;
+    align-items: center;
     justify-content: space-between;
+    gap: 10px;
   }
-  .stretch-card {
-    flex: 1;
-    border: 1.5px solid #999;
-    border-radius: 6px;
+  .exercise-list li:last-child { border-bottom: none; }
+  .exercise-name { font-weight: 600; }
+  .sets-reps { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .exercise-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  details {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
     overflow: hidden;
   }
-  .stretch-title {
-    background: #eee;
-    text-align: center;
-    padding: 6px 8px;
-    font-size: 13px;
-    font-weight: bold;
+  summary {
+    padding: 14px 16px;
+    font-weight: 700;
+    font-size: 14px;
     text-transform: uppercase;
-    border-bottom: 1.5px solid #999;
+    letter-spacing: 0.4px;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  .stretch-list {
+  summary::-webkit-details-marker { display: none; }
+  summary .chev {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.2s ease;
+  }
+  details[open] summary .chev { transform: rotate(180deg); }
+  details .sub-list {
     list-style: none;
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
   }
-  .stretch-list li {
-    padding: 8px 10px;
-    border-bottom: 1px solid #e5e5e5;
-    font-size: 12px;
+  details .sub-list li {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
     line-height: 1.35;
   }
-  .stretch-list li:last-child {
-    border-bottom: none;
+  details .sub-list li:last-child { border-bottom: none; }
+  .sub-name { font-weight: 600; display: block; }
+  .sub-target { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .general-note {
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    line-height: 1.4;
   }
-  .stretch-name {
-    font-weight: 600;
-    display: block;
+
+  .complete-btn {
+    position: fixed;
+    left: 18px;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    max-width: 444px;
+    margin: 0 auto;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 17px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
   }
-  .stretch-target {
-    display: block;
-    color: #777;
-    font-size: 10.5px;
-    margin-top: 1px;
-  }
-  .cycle-note {
+  .complete-btn:active { transform: scale(0.98); }
+
+  /* Done screen */
+  .done-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    margin-top: 16px;
+    min-height: 80vh;
+    min-height: 80dvh;
+  }
+  .done-screen.show { display: flex; }
+  .checkmark {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 24px rgba(255,45,120,0.35);
+  }
+  .checkmark svg { width: 42px; height: 42px; }
+  .done-screen h2 { margin: 0 0 6px 0; font-size: 22px; }
+  .done-screen p { margin: 0 0 26px 0; color: var(--muted); font-size: 14px; }
+  .next-pill {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 18px;
     font-size: 13px;
     font-weight: 600;
-    color: #333;
+    color: var(--ink);
+    margin-bottom: 30px;
   }
+  .ok-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 40px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .main-view { display: block; }
+  .main-view.hide { display: none; }
 </style>
 </head>
 <body>
+  <div class="app">
 
-  <div class="header">
-    <h1>Full Body Workout Split</h1>
-    <p>Home Gym &middot; Bench / Kettlebells / Dumbbells / Step / Cable Machine</p>
-  </div>
-
-  <div class="mobility-section">
-    <p class="mobility-heading">Warm-Up Mobility <span style="font-weight:normal; font-size:11px; text-transform:none; color:#777;">(General, ~3&ndash;5 min, do before every session: Arm Circles, Cat-Cow, Hip Circles, Bodyweight Good Mornings &mdash; then add below)</span></p>
-    <div class="mobility-columns">
-
-      <div class="mobility-card">
-        <div class="mobility-title">Before A</div>
-        <ul class="mobility-list">
-          <li><span class="mobility-name">World's Greatest Stretch (dynamic)</span><span class="mobility-target">Opens hips &amp; t-spine for Goblet Squat</span></li>
-          <li><span class="mobility-name">Ankle Rocks</span><span class="mobility-target">Improves squat depth</span></li>
-        </ul>
+    <div id="mainView" class="main-view">
+      <div class="topbar">
+        <h1>My Workout</h1>
+        <div class="streak"><span class="flame">🔥</span><span id="streakCount">0</span> done</div>
       </div>
 
-      <div class="mobility-card">
-        <div class="mobility-title">Before B</div>
-        <ul class="mobility-list">
-          <li><span class="mobility-name">Leg Swings</span><span class="mobility-target">Loosens hips for RDL</span></li>
-          <li><span class="mobility-name">Shoulder Dislocates (towel/broom)</span><span class="mobility-target">Preps lats/shoulders for pulling</span></li>
-        </ul>
+      <div class="cycle-track" id="cycleTrack"></div>
+
+      <div class="hero">
+        <p class="eyebrow" id="heroEyebrow">Today's Session</p>
+        <h2 id="heroTitle">Full Body A</h2>
+        <p class="sub">Home Gym · Bench / Kettlebells / Dumbbells / Step / Cable Machine</p>
       </div>
 
-      <div class="mobility-card">
-        <div class="mobility-title">Before C</div>
-        <ul class="mobility-list">
-          <li><span class="mobility-name">Walking Knee Hugs</span><span class="mobility-target">Hip flexor/glute prep for Step Ups</span></li>
-          <li><span class="mobility-name">Torso Rotations</span><span class="mobility-target">Primes trunk for Bent Over Row</span></li>
-        </ul>
+      <details id="warmupDetails">
+        <summary>Warm-Up Mobility <span class="chev">▾</span></summary>
+        <ul class="sub-list" id="warmupList"></ul>
+        <p class="general-note">General (~3–5 min, every session): Arm Circles, Cat-Cow, Hip Circles, Bodyweight Good Mornings — then the moves above.</p>
+      </details>
+
+      <div class="card">
+        <ul class="exercise-list" id="exerciseList"></ul>
       </div>
 
-    </div>
-  </div>
+      <details id="stretchDetails">
+        <summary>Post-Workout Stretches <span class="chev">▾</span></summary>
+        <ul class="sub-list" id="stretchList"></ul>
+        <p class="general-note">Hold each stretch ~20–30 seconds per side. Avoid static holds (planks, wall sits) during the workout — all exercises above are dynamic.</p>
+      </details>
 
-  <div class="workouts">
-
-    <div class="workout-card">
-      <div class="workout-title">Full Body A</div>
-      <ul class="exercise-list">
-        <li><span class="exercise-name">Goblet Squat</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Chest Press</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Lateral Raise</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Hammer Curl</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Cable Crunch</span><span class="sets-reps">Sets x Reps: ___</span></li>
-      </ul>
+      <button class="complete-btn" id="completeBtn">Mark Workout Complete</button>
     </div>
 
-    <div class="workout-card">
-      <div class="workout-title">Full Body B</div>
-      <ul class="exercise-list">
-        <li><span class="exercise-name">Romanian Deadlift</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Lat Pulldown</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Face Pull</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Tricep Extension</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Half-Kneeling DB Side Bend</span><span class="sets-reps">Sets x Reps: ___ (each side)</span></li>
-      </ul>
-    </div>
-
-    <div class="workout-card">
-      <div class="workout-title">Full Body C</div>
-      <ul class="exercise-list">
-        <li><span class="exercise-name">Shoulder Press</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Bent Over Row</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Step Ups</span><span class="sets-reps">Sets x Reps: ___ (each leg)</span></li>
-        <li><span class="exercise-name">Calf Raises</span><span class="sets-reps">Sets x Reps: ___</span></li>
-        <li><span class="exercise-name">Reverse Crunches</span><span class="sets-reps">Sets x Reps: ___</span></li>
-      </ul>
+    <div id="doneView" class="done-screen">
+      <div class="checkmark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Nice work!</h2>
+      <p id="doneSub">Full Body A complete</p>
+      <div class="next-pill">Next up: <span id="nextLabel">Full Body B</span></div>
+      <button class="ok-btn" id="okBtn">Done</button>
     </div>
 
   </div>
 
-  <p class="cycle-note">Cycle order: A &rarr; B &rarr; C &rarr; repeat (3&ndash;5x per week)</p>
+<script>
+  var PROGRAM = [
+    {
+      key: 'A',
+      name: 'Full Body A',
+      warmup: [
+        { name: "World's Greatest Stretch (dynamic)", target: "Opens hips & t-spine for Goblet Squat" },
+        { name: "Ankle Rocks", target: "Improves squat depth" }
+      ],
+      exercises: [
+        { name: "Goblet Squat", sets: "Sets x Reps: ___" },
+        { name: "Chest Press", sets: "Sets x Reps: ___" },
+        { name: "Lateral Raise", sets: "Sets x Reps: ___" },
+        { name: "Hammer Curl", sets: "Sets x Reps: ___" },
+        { name: "Cable Crunch", sets: "Sets x Reps: ___" }
+      ],
+      stretches: [
+        { name: "Standing Quad Stretch", target: "Goblet Squat" },
+        { name: "Doorway Chest Stretch", target: "Chest Press" },
+        { name: "Cross-Body Shoulder Stretch", target: "Lateral Raise" },
+        { name: "Bicep Wall Stretch", target: "Hammer Curl" }
+      ]
+    },
+    {
+      key: 'B',
+      name: 'Full Body B',
+      warmup: [
+        { name: "Leg Swings", target: "Loosens hips for RDL" },
+        { name: "Shoulder Dislocates (towel/broom)", target: "Preps lats/shoulders for pulling" }
+      ],
+      exercises: [
+        { name: "Romanian Deadlift", sets: "Sets x Reps: ___" },
+        { name: "Lat Pulldown", sets: "Sets x Reps: ___" },
+        { name: "Face Pull", sets: "Sets x Reps: ___" },
+        { name: "Tricep Extension", sets: "Sets x Reps: ___" },
+        { name: "Half-Kneeling DB Side Bend", sets: "Sets x Reps: ___ (each side)" }
+      ],
+      stretches: [
+        { name: "Standing Hamstring Stretch", target: "Romanian Deadlift" },
+        { name: "Overhead Lat Stretch", target: "Lat Pulldown" },
+        { name: "Cross-Body Rear Delt Stretch", target: "Face Pull" },
+        { name: "Overhead Tricep Stretch", target: "Tricep Extension" },
+        { name: "Standing Side Reach", target: "DB Side Bend" }
+      ]
+    },
+    {
+      key: 'C',
+      name: 'Full Body C',
+      warmup: [
+        { name: "Walking Knee Hugs", target: "Hip flexor/glute prep for Step Ups" },
+        { name: "Torso Rotations", target: "Primes trunk for Bent Over Row" }
+      ],
+      exercises: [
+        { name: "Shoulder Press", sets: "Sets x Reps: ___" },
+        { name: "Bent Over Row", sets: "Sets x Reps: ___" },
+        { name: "Step Ups", sets: "Sets x Reps: ___ (each leg)" },
+        { name: "Calf Raises", sets: "Sets x Reps: ___" },
+        { name: "Reverse Crunches", sets: "Sets x Reps: ___" }
+      ],
+      stretches: [
+        { name: "Cross-Body Shoulder Stretch", target: "Shoulder Press" },
+        { name: "Child's Pose / Seated Forward Reach", target: "Bent Over Row" },
+        { name: "Standing Quad Stretch", target: "Step Ups" },
+        { name: "Calf Stretch Against Wall", target: "Calf Raises" }
+      ]
+    }
+  ];
 
-  <div class="stretches-section">
-    <p class="stretches-heading">Post-Workout Stretches</p>
-    <div class="stretch-columns">
+  var STORAGE_KEY = 'fullBodyWorkoutState_v1';
 
-      <div class="stretch-card">
-        <div class="stretch-title">After A</div>
-        <ul class="stretch-list">
-          <li><span class="stretch-name">Standing Quad Stretch</span><span class="stretch-target">Goblet Squat</span></li>
-          <li><span class="stretch-name">Doorway Chest Stretch</span><span class="stretch-target">Chest Press</span></li>
-          <li><span class="stretch-name">Cross-Body Shoulder Stretch</span><span class="stretch-target">Lateral Raise</span></li>
-          <li><span class="stretch-name">Bicep Wall Stretch</span><span class="stretch-target">Hammer Curl</span></li>
-        </ul>
-      </div>
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.currentIndex === 'number' && typeof parsed.completedCount === 'number') {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return { currentIndex: 0, completedCount: 0 };
+  }
 
-      <div class="stretch-card">
-        <div class="stretch-title">After B</div>
-        <ul class="stretch-list">
-          <li><span class="stretch-name">Standing Hamstring Stretch</span><span class="stretch-target">Romanian Deadlift</span></li>
-          <li><span class="stretch-name">Overhead Lat Stretch</span><span class="stretch-target">Lat Pulldown</span></li>
-          <li><span class="stretch-name">Cross-Body Rear Delt Stretch</span><span class="stretch-target">Face Pull</span></li>
-          <li><span class="stretch-name">Overhead Tricep Stretch</span><span class="stretch-target">Tricep Extension</span></li>
-          <li><span class="stretch-name">Standing Side Reach</span><span class="stretch-target">DB Side Bend</span></li>
-        </ul>
-      </div>
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
 
-      <div class="stretch-card">
-        <div class="stretch-title">After C</div>
-        <ul class="stretch-list">
-          <li><span class="stretch-name">Cross-Body Shoulder Stretch</span><span class="stretch-target">Shoulder Press</span></li>
-          <li><span class="stretch-name">Child's Pose / Seated Forward Reach</span><span class="stretch-target">Bent Over Row</span></li>
-          <li><span class="stretch-name">Standing Quad Stretch</span><span class="stretch-target">Step Ups</span></li>
-          <li><span class="stretch-name">Calf Stretch Against Wall</span><span class="stretch-target">Calf Raises</span></li>
-        </ul>
-      </div>
+  var state = loadState();
 
-    </div>
-  </div>
+  function renderCycleTrack() {
+    var track = document.getElementById('cycleTrack');
+    track.innerHTML = '';
+    PROGRAM.forEach(function (w, i) {
+      if (i > 0) {
+        var line = document.createElement('div');
+        line.className = 'cycle-line';
+        track.appendChild(line);
+      }
+      var step = document.createElement('div');
+      step.className = 'cycle-step' + (i === state.currentIndex ? ' active' : '');
+      step.innerHTML = '<div class="cycle-dot">' + w.key + '</div><div class="cycle-label">' + w.key + '</div>';
+      track.appendChild(step);
+    });
+  }
 
-  <p class="footer-note">Avoid static holds (planks, wall sits) &mdash; all exercises above are dynamic movements. Hold each stretch ~20&ndash;30 seconds per side.</p>
+  function renderWorkout() {
+    var w = PROGRAM[state.currentIndex];
 
+    document.getElementById('streakCount').textContent = state.completedCount;
+    document.getElementById('heroTitle').textContent = w.name;
+
+    var dayNames = ['1st', '2nd', '3rd'];
+    document.getElementById('heroEyebrow').textContent = 'Today’s Session · Day ' + (state.currentIndex + 1) + ' of 3';
+
+    var warmupList = document.getElementById('warmupList');
+    warmupList.innerHTML = '';
+    w.warmup.forEach(function (m) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="sub-name">' + m.name + '</span><span class="sub-target">' + m.target + '</span>';
+      warmupList.appendChild(li);
+    });
+
+    var exList = document.getElementById('exerciseList');
+    exList.innerHTML = '';
+    w.exercises.forEach(function (ex, i) {
+      var li = document.createElement('li');
+      li.innerHTML =
+        '<div><span class="exercise-name">' + ex.name + '</span><span class="sets-reps">' + ex.sets + '</span></div>' +
+        '<div class="exercise-num">' + (i + 1) + '</div>';
+      exList.appendChild(li);
+    });
+
+    var stretchList = document.getElementById('stretchList');
+    stretchList.innerHTML = '';
+    w.stretches.forEach(function (s) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="sub-name">' + s.name + '</span><span class="sub-target">' + s.target + '</span>';
+      stretchList.appendChild(li);
+    });
+
+    renderCycleTrack();
+  }
+
+  function completeWorkout() {
+    var current = PROGRAM[state.currentIndex];
+    var nextIndex = (state.currentIndex + 1) % PROGRAM.length;
+    var next = PROGRAM[nextIndex];
+
+    state.completedCount += 1;
+    state.currentIndex = nextIndex;
+    state.lastCompleted = new Date().toISOString();
+    saveState(state);
+
+    document.getElementById('doneSub').textContent = current.name + ' complete';
+    document.getElementById('nextLabel').textContent = next.name;
+    document.getElementById('mainView').classList.add('hide');
+    document.getElementById('doneView').classList.add('show');
+  }
+
+  document.getElementById('completeBtn').addEventListener('click', completeWorkout);
+  document.getElementById('okBtn').addEventListener('click', function () {
+    document.getElementById('doneView').classList.remove('show');
+    document.getElementById('mainView').classList.remove('hide');
+    renderWorkout();
+    window.scrollTo(0, 0);
+  });
+
+  renderWorkout();
+</script>
 </body>
 </html>
