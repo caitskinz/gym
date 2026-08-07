@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Full Body Workout Split</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    border-bottom: 3px solid #1a1a1a;
+    padding-bottom: 14px;
+  }
+  .header h1 {
+    font-size: 26px;
+    margin: 0 0 4px 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+  }
+  .workouts {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+  }
+  .mobility-section {
+    margin-bottom: 22px;
+  }
+  .mobility-heading {
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .mobility-columns {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+  }
+  .mobility-card {
+    flex: 1;
+    border: 1.5px solid #999;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .mobility-title {
+    background: #eee;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid #999;
+  }
+  .mobility-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mobility-list li {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .mobility-list li:last-child {
+    border-bottom: none;
+  }
+  .mobility-name {
+    font-weight: 600;
+    display: block;
+  }
+  .mobility-target {
+    display: block;
+    color: #777;
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+  .workout-card {
+    flex: 1;
+    border: 2px solid #1a1a1a;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .workout-title {
+    background: #1a1a1a;
+    color: #fff;
+    text-align: center;
+    padding: 10px 8px;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .exercise-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .exercise-list li {
+    padding: 12px 10px;
+    border-bottom: 1px solid #ddd;
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+  .exercise-list li:last-child {
+    border-bottom: none;
+  }
+  .exercise-name {
+    font-weight: 600;
+    display: block;
+  }
+  .sets-reps {
+    display: block;
+    color: #666;
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+  .footer-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11.5px;
+    color: #777;
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+  }
+  .stretches-section {
+    margin-top: 26px;
+  }
+  .stretches-heading {
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .stretch-columns {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+  }
+  .stretch-card {
+    flex: 1;
+    border: 1.5px solid #999;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .stretch-title {
+    background: #eee;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid #999;
+  }
+  .stretch-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stretch-list li {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .stretch-list li:last-child {
+    border-bottom: none;
+  }
+  .stretch-name {
+    font-weight: 600;
+    display: block;
+  }
+  .stretch-target {
+    display: block;
+    color: #777;
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+  .cycle-note {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Full Body Workout Split</h1>
+    <p>Home Gym &middot; Bench / Kettlebells / Dumbbells / Step / Cable Machine</p>
+  </div>
+
+  <div class="mobility-section">
+    <p class="mobility-heading">Warm-Up Mobility <span style="font-weight:normal; font-size:11px; text-transform:none; color:#777;">(General, ~3&ndash;5 min, do before every session: Arm Circles, Cat-Cow, Hip Circles, Bodyweight Good Mornings &mdash; then add below)</span></p>
+    <div class="mobility-columns">
+
+      <div class="mobility-card">
+        <div class="mobility-title">Before A</div>
+        <ul class="mobility-list">
+          <li><span class="mobility-name">World's Greatest Stretch (dynamic)</span><span class="mobility-target">Opens hips &amp; t-spine for Goblet Squat</span></li>
+          <li><span class="mobility-name">Ankle Rocks</span><span class="mobility-target">Improves squat depth</span></li>
+        </ul>
+      </div>
+
+      <div class="mobility-card">
+        <div class="mobility-title">Before B</div>
+        <ul class="mobility-list">
+          <li><span class="mobility-name">Leg Swings</span><span class="mobility-target">Loosens hips for RDL</span></li>
+          <li><span class="mobility-name">Shoulder Dislocates (towel/broom)</span><span class="mobility-target">Preps lats/shoulders for pulling</span></li>
+        </ul>
+      </div>
+
+      <div class="mobility-card">
+        <div class="mobility-title">Before C</div>
+        <ul class="mobility-list">
+          <li><span class="mobility-name">Walking Knee Hugs</span><span class="mobility-target">Hip flexor/glute prep for Step Ups</span></li>
+          <li><span class="mobility-name">Torso Rotations</span><span class="mobility-target">Primes trunk for Bent Over Row</span></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="workouts">
+
+    <div class="workout-card">
+      <div class="workout-title">Full Body A</div>
+      <ul class="exercise-list">
+        <li><span class="exercise-name">Goblet Squat</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Chest Press</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Lateral Raise</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Hammer Curl</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Cable Crunch</span><span class="sets-reps">Sets x Reps: ___</span></li>
+      </ul>
+    </div>
+
+    <div class="workout-card">
+      <div class="workout-title">Full Body B</div>
+      <ul class="exercise-list">
+        <li><span class="exercise-name">Romanian Deadlift</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Lat Pulldown</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Face Pull</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Tricep Extension</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Half-Kneeling DB Side Bend</span><span class="sets-reps">Sets x Reps: ___ (each side)</span></li>
+      </ul>
+    </div>
+
+    <div class="workout-card">
+      <div class="workout-title">Full Body C</div>
+      <ul class="exercise-list">
+        <li><span class="exercise-name">Shoulder Press</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Bent Over Row</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Step Ups</span><span class="sets-reps">Sets x Reps: ___ (each leg)</span></li>
+        <li><span class="exercise-name">Calf Raises</span><span class="sets-reps">Sets x Reps: ___</span></li>
+        <li><span class="exercise-name">Reverse Crunches</span><span class="sets-reps">Sets x Reps: ___</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <p class="cycle-note">Cycle order: A &rarr; B &rarr; C &rarr; repeat (3&ndash;5x per week)</p>
+
+  <div class="stretches-section">
+    <p class="stretches-heading">Post-Workout Stretches</p>
+    <div class="stretch-columns">
+
+      <div class="stretch-card">
+        <div class="stretch-title">After A</div>
+        <ul class="stretch-list">
+          <li><span class="stretch-name">Standing Quad Stretch</span><span class="stretch-target">Goblet Squat</span></li>
+          <li><span class="stretch-name">Doorway Chest Stretch</span><span class="stretch-target">Chest Press</span></li>
+          <li><span class="stretch-name">Cross-Body Shoulder Stretch</span><span class="stretch-target">Lateral Raise</span></li>
+          <li><span class="stretch-name">Bicep Wall Stretch</span><span class="stretch-target">Hammer Curl</span></li>
+        </ul>
+      </div>
+
+      <div class="stretch-card">
+        <div class="stretch-title">After B</div>
+        <ul class="stretch-list">
+          <li><span class="stretch-name">Standing Hamstring Stretch</span><span class="stretch-target">Romanian Deadlift</span></li>
+          <li><span class="stretch-name">Overhead Lat Stretch</span><span class="stretch-target">Lat Pulldown</span></li>
+          <li><span class="stretch-name">Cross-Body Rear Delt Stretch</span><span class="stretch-target">Face Pull</span></li>
+          <li><span class="stretch-name">Overhead Tricep Stretch</span><span class="stretch-target">Tricep Extension</span></li>
+          <li><span class="stretch-name">Standing Side Reach</span><span class="stretch-target">DB Side Bend</span></li>
+        </ul>
+      </div>
+
+      <div class="stretch-card">
+        <div class="stretch-title">After C</div>
+        <ul class="stretch-list">
+          <li><span class="stretch-name">Cross-Body Shoulder Stretch</span><span class="stretch-target">Shoulder Press</span></li>
+          <li><span class="stretch-name">Child's Pose / Seated Forward Reach</span><span class="stretch-target">Bent Over Row</span></li>
+          <li><span class="stretch-name">Standing Quad Stretch</span><span class="stretch-target">Step Ups</span></li>
+          <li><span class="stretch-name">Calf Stretch Against Wall</span><span class="stretch-target">Calf Raises</span></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="footer-note">Avoid static holds (planks, wall sits) &mdash; all exercises above are dynamic movements. Hold each stretch ~20&ndash;30 seconds per side.</p>
+
+</body>
+</html>
