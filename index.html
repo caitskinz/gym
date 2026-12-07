@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="theme-color" content="#FDF6FA">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <title>Full Body Workout</title>
 <style>
   :root {
@@ -633,6 +637,53 @@
   .bar-fill { height: 100%; background: var(--gradient); border-radius: 999px; }
   .bar-row .bn { text-align: right; font-weight: 700; color: var(--accent-dark); }
   .bar-row.zero .bm, .bar-row.zero .bn { color: #C0C4CC; }
+  .undo-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px;
+    margin-top: 6px;
+  }
+  .hist-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .hist-row.editable { cursor: pointer; }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-date { font-weight: 700; font-size: 14px; }
+  .hist-meta { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-edit { font-size: 12px; font-weight: 700; color: var(--accent-dark); flex: none; }
+  .sheet.tall { max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
+  .sess-ex { margin-bottom: 14px; }
+  .sess-ex-name { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .sess-set {
+    display: grid;
+    grid-template-columns: 26px 1fr 14px 1fr 38px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .sess-set input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .sess-set .x { text-align: center; color: var(--muted); font-size: 13px; }
+  .sess-set .rm { height: 38px; border: 1px solid var(--line); background: #fff; border-radius: 10px; color: var(--accent-dark); font-size: 14px; }
+  .sess-add { border: 1px dashed var(--line); background: none; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .sess-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .sess-actions .del-day { padding: 13px; }
   .b-err { color: var(--accent-dark); font-size: 13px; font-weight: 600; margin: 0 4px 10px; min-height: 1px; }
 </style>
 </head>
@@ -702,6 +753,7 @@
       <div class="pr-list" id="prList"></div>
       <div class="next-pill">Next up: <span id="nextLabel">Full Body B</span></div>
       <button class="ok-btn" id="okBtn">Done</button>
+      <button class="undo-btn" id="undoBtn">↩︎ Undo — I didn’t mean to finish</button>
     </div>
 
     <!-- PROGRESS VIEW -->
@@ -720,6 +772,11 @@
         <div class="card-title" id="muscleTitle">Sets This Week by Muscle</div>
         <p class="b-hint">Ticked sets in the last 7 days, counted for each exercise’s main muscles.</p>
         <div id="muscleBars" style="padding-bottom:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="historyTitle">Recent Workouts</div>
+        <div id="historyList"></div>
       </div>
 
       <div class="card">
@@ -747,6 +804,20 @@
   <datalist id="dl-stretch"></datalist>
 
   <!-- USER PICKER -->
+  <!-- EDIT A PAST WORKOUT -->
+  <div class="sheet-backdrop" id="sessionSheet">
+    <div class="sheet tall">
+      <h3 id="sessTitle">Edit workout</h3>
+      <p id="sessSub"></p>
+      <div id="sessBody"></div>
+      <div class="sess-actions">
+        <button class="ok-btn" id="sessSaveBtn">Save changes</button>
+        <button class="del-day" id="sessDeleteBtn">Delete workout</button>
+        <button class="undo-btn" id="sessCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet-backdrop" id="userSheet">
     <div class="sheet">
       <h3>Who's training?</h3>
@@ -765,7 +836,7 @@
      Paste your Apps Script web app URL here (ends in /exec).
      Leave it blank and the app runs on this device only.
      ============================================================ */
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjF35OKVv_3mwsLRoT29z-2bvWMbzPtmWgtZJ1R40whhtnc_wXWIhjVNOcvSyaR6bo/exec';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbykGFKGCX_bBlsRO2kbNT0b8Y1pHDrBnuSvVJESlOyOG2jtnErxbKDPcJo7teofYEaZ/exec';
 
   /* ------------------------------------------------------------
      STARTER PROGRAMME
@@ -1087,6 +1158,15 @@
         if (list[i].name.toLowerCase() === op.item.name.toLowerCase()) { list[i] = clone(op.item); found = true; }
       }
       if (!found) list.push(clone(op.item));
+    } else if (op.action === 'deleteSession' || op.action === 'editSession') {
+      d.logs = d.logs.filter(function (l) { return String(l.session) !== String(op.sessionId); });
+      if (op.action === 'editSession') {
+        op.sets.forEach(function (s) {
+          d.logs.push({ ts: op.ts, session: op.sessionId, user: op.user, workout: op.workout, mode: op.mode,
+                        exercise: s.exercise, set: s.set, weight: s.weight, reps: s.reps });
+        });
+      }
+      if (op.state && d.users[op.user]) Object.assign(d.users[op.user], op.state);
     } else if (op.action === 'saveProgram') {
       d.programs[op.user] = clone(op.program);
       if (d.users[op.user] && typeof op.currentIndex === 'number') d.users[op.user].currentIndex = op.currentIndex;
@@ -1446,6 +1526,22 @@
   /* ------------------------------------------------------------
      COMPLETE WORKOUT
      ------------------------------------------------------------ */
+  var lastDone = null;   // the workout just finished, so it can be undone
+
+  function undoComplete() {
+    if (!lastDone || lastDone.user !== currentUser) { showView('main'); return; }
+    dispatch({ action: 'deleteSession', user: lastDone.user, sessionId: lastDone.sessionId, state: lastDone.prevState });
+    // Put the logged sets back so they can be fixed and finished again
+    draft = lastDone.draft;
+    saveDraft();
+    openItems = {};
+    Object.keys(draft).forEach(function (n) {
+      if (draft[n].some(function (r) { return r.done; })) openItems[n] = true;
+    });
+    lastDone = null;
+    showView('main');
+  }
+
   function completeWorkout() {
     if (!currentUser) { openUserSheet(); return; }
     var u = me();
@@ -1476,10 +1572,17 @@
 
     var nextIndex = (idx + 1) % prog.days.length;
     var now = new Date().toISOString();
+    var sessionId = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    lastDone = {
+      user: currentUser,
+      sessionId: sessionId,
+      prevState: { currentIndex: u.currentIndex || 0, completedCount: u.completedCount || 0, lastCompleted: u.lastCompleted || '' },
+      draft: clone(draft)
+    };
     dispatch({
       action: 'saveSession',
       user: currentUser,
-      sessionId: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      sessionId: sessionId,
       ts: now,
       workout: dayKey(idx),
       mode: mode,
@@ -1535,6 +1638,8 @@
 
     document.getElementById('liftsTitle').textContent =
       progressUser ? (progressUser === currentUser ? 'My Lifts' : progressUser + '’s Lifts') : 'Lifts';
+
+    renderHistory();
 
     // Sets per muscle, last 7 days
     var mCount = {};
@@ -1614,6 +1719,151 @@
     if (!row) return;
     progressUser = row.getAttribute('data-user');
     renderProgress();
+  });
+
+  /* ------------------------------------------------------------
+     WORKOUT HISTORY — view, edit and delete past workouts
+     ------------------------------------------------------------ */
+  function sessionsOf(user) {
+    var map = {}, list = [];
+    DATA.logs.forEach(function (l) {
+      if (l.user !== user) return;
+      var k = String(l.session);
+      if (!map[k]) { map[k] = { id: k, ts: l.ts, workout: l.workout, mode: l.mode, sets: [] }; list.push(map[k]); }
+      map[k].sets.push(l);
+    });
+    list.sort(function (a, b) { return new Date(b.ts) - new Date(a.ts); });
+    return list;
+  }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  function renderHistory() {
+    var mine = progressUser === currentUser;
+    var list = sessionsOf(progressUser).slice(0, 15);
+    document.getElementById('historyTitle').textContent =
+      (mine ? 'My ' : (progressUser ? progressUser + '’s ' : '')) + 'Recent Workouts';
+    var el = document.getElementById('historyList');
+    if (!list.length) {
+      el.innerHTML = '<p class="empty">No logged workouts yet.</p>';
+      return;
+    }
+    el.innerHTML = list.map(function (s) {
+      var names = [];
+      s.sets.forEach(function (x) { if (names.indexOf(x.exercise) < 0) names.push(x.exercise); });
+      return '<div class="hist-row' + (mine ? ' editable' : '') + '" data-session="' + esc(s.id) + '">' +
+        '<div class="hist-info"><div class="hist-date">' + esc(fmtDate(s.ts)) + ' · Day ' + esc(s.workout) + ' ' + (s.mode === 'gym' ? '🏋️' : '🏠') + '</div>' +
+        '<div class="hist-meta">' + s.sets.length + ' set' + (s.sets.length === 1 ? '' : 's') + ' · ' + esc(names.join(', ')) + '</div></div>' +
+        (mine ? '<span class="hist-edit">Edit ›</span>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  var sessEdit = null;
+
+  function openSession(id) {
+    var s = sessionsOf(currentUser).filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    var groups = [];
+    s.sets.slice().sort(function (a, b) { return a.set - b.set; }).forEach(function (x) {
+      var g = groups.filter(function (gg) { return gg.exercise === x.exercise; })[0];
+      if (!g) { g = { exercise: x.exercise, sets: [] }; groups.push(g); }
+      g.sets.push({ w: Number(x.weight) ? String(x.weight) : '', r: String(x.reps) });
+    });
+    // keep exercises in the order they were done
+    var order = [];
+    DATA.logs.forEach(function (l) { if (String(l.session) === id && order.indexOf(l.exercise) < 0) order.push(l.exercise); });
+    groups.sort(function (a, b) { return order.indexOf(a.exercise) - order.indexOf(b.exercise); });
+    sessEdit = { id: s.id, ts: s.ts, workout: s.workout, mode: s.mode, groups: groups };
+    document.getElementById('sessTitle').textContent = 'Edit workout';
+    document.getElementById('sessSub').textContent = fmtDate(s.ts) + ' · Day ' + s.workout + ' · ' + (s.mode === 'gym' ? 'Commercial gym' : 'Home gym');
+    renderSession();
+    document.getElementById('sessionSheet').classList.add('show');
+  }
+
+  function renderSession() {
+    document.getElementById('sessBody').innerHTML = sessEdit.groups.map(function (g, gi) {
+      return '<div class="sess-ex" data-g="' + gi + '"><div class="sess-ex-name">' + esc(g.exercise) + '</div>' +
+        g.sets.map(function (st, si) {
+          return '<div class="sess-set" data-s="' + si + '"><span class="set-no">' + (si + 1) + '</span>' +
+            '<input class="in-w" inputmode="decimal" placeholder="kg" value="' + esc(st.w) + '">' +
+            '<span class="x">×</span>' +
+            '<input class="in-r" inputmode="numeric" placeholder="reps" value="' + esc(st.r) + '">' +
+            '<button class="rm" data-act="rmSet" aria-label="Remove set">✕</button></div>';
+        }).join('') +
+        '<button class="sess-add" data-act="addSet">+ Add set</button></div>';
+    }).join('');
+  }
+
+  function closeSession() {
+    sessEdit = null;
+    document.getElementById('sessionSheet').classList.remove('show');
+  }
+
+  // State after removing one workout: one fewer completed, latest date recalculated
+  function stateWithout(id) {
+    var u = me();
+    var remaining = sessionsOf(currentUser).filter(function (s) { return s.id !== id; });
+    var last = u.lastCompleted || '';
+    var removed = sessionsOf(currentUser).filter(function (s) { return s.id === id; })[0];
+    if (removed && last && new Date(removed.ts) >= new Date(last)) last = remaining.length ? remaining[0].ts : '';
+    return { completedCount: Math.max(0, (u.completedCount || 0) - 1), lastCompleted: last };
+  }
+
+  function deleteSessionNow() {
+    if (!sessEdit) return;
+    if (!confirm('Delete this workout and all its sets? This can’t be undone.')) return;
+    dispatch({ action: 'deleteSession', user: currentUser, sessionId: sessEdit.id, state: stateWithout(sessEdit.id) });
+    closeSession();
+  }
+
+  function saveSessionEdits() {
+    if (!sessEdit) return;
+    var sets = [];
+    sessEdit.groups.forEach(function (g) {
+      var n = 0;
+      g.sets.forEach(function (st) {
+        if (String(st.r).trim() === '') return;
+        n++;
+        sets.push({ exercise: g.exercise, set: n, weight: parseFloat(String(st.w).replace(',', '.')) || 0, reps: parseInt(st.r, 10) || 0 });
+      });
+    });
+    if (!sets.length) { deleteSessionNow(); return; }
+    dispatch({ action: 'editSession', user: currentUser, sessionId: sessEdit.id, ts: sessEdit.ts,
+               workout: sessEdit.workout, mode: sessEdit.mode, sets: sets });
+    closeSession();
+  }
+
+  document.getElementById('historyList').addEventListener('click', function (e) {
+    var row = e.target.closest('.hist-row.editable');
+    if (row) openSession(row.getAttribute('data-session'));
+  });
+  document.getElementById('sessBody').addEventListener('input', function (e) {
+    var g = e.target.closest('.sess-ex'), st = e.target.closest('.sess-set');
+    if (!g || !st) return;
+    var set = sessEdit.groups[+g.getAttribute('data-g')].sets[+st.getAttribute('data-s')];
+    if (e.target.classList.contains('in-w')) set.w = e.target.value; else set.r = e.target.value;
+  });
+  document.getElementById('sessBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var g = sessEdit.groups[+btn.closest('.sess-ex').getAttribute('data-g')];
+    if (btn.getAttribute('data-act') === 'rmSet') {
+      g.sets.splice(+btn.closest('.sess-set').getAttribute('data-s'), 1);
+    } else {
+      var prev = g.sets[g.sets.length - 1] || { w: '', r: '' };
+      g.sets.push({ w: prev.w, r: prev.r });
+    }
+    renderSession();
+  });
+  document.getElementById('sessSaveBtn').addEventListener('click', saveSessionEdits);
+  document.getElementById('sessDeleteBtn').addEventListener('click', deleteSessionNow);
+  document.getElementById('sessCancelBtn').addEventListener('click', closeSession);
+  document.getElementById('sessionSheet').addEventListener('click', function (e) {
+    if (e.target.id === 'sessionSheet') closeSession();
   });
 
   /* ------------------------------------------------------------
@@ -2028,7 +2278,8 @@
   }
 
   document.getElementById('completeBtn').addEventListener('click', completeWorkout);
-  document.getElementById('okBtn').addEventListener('click', function () { showView('main'); });
+  document.getElementById('okBtn').addEventListener('click', function () { lastDone = null; showView('main'); });
+  document.getElementById('undoBtn').addEventListener('click', undoComplete);
   document.getElementById('progressBtn').addEventListener('click', function () { showView('progress'); });
   document.getElementById('backBtn').addEventListener('click', function () { showView('main'); });
 
@@ -2036,6 +2287,13 @@
     if (document.visibilityState === 'visible' && SCRIPT_URL) flush();
   });
   window.addEventListener('online', function () { if (SCRIPT_URL) flush(); });
+
+  // Offline support (needs https, e.g. GitHub Pages)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Offline mode unavailable:', e); });
+    });
+  }
 
   // Boot
   fillDatalists();
