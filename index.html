@@ -597,6 +597,42 @@
     color: var(--muted);
   }
   .b-hint { font-size: 11px; color: var(--muted); padding: 0 16px 8px; margin: 0; line-height: 1.4; }
+  .sug-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+  .sug-chip, .tag {
+    border: 1px solid #FFB8DA;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .tag { border-color: var(--line); background: #fff; color: var(--muted); padding: 5px 10px; }
+  .tag.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+  .lib-note:empty { display: none; }
+  .lib-ok { font-size: 12px; font-weight: 600; color: var(--ink); padding: 2px 2px 0; }
+  .lib-ok .muted, .muted { color: var(--muted); font-weight: 500; }
+  .lib-new { background: #FFF8E6; border: 1px solid #FDE3A7; border-radius: 10px; padding: 9px 10px; }
+  .lib-new-title { font-size: 12px; font-weight: 700; color: #92400E; }
+  .lib-save { padding: 8px 14px; font-size: 13px; }
+  .lib-save[disabled] { opacity: 0.35; }
+  .cov-list { padding: 0 16px 12px; }
+  .cov-row { display: grid; grid-template-columns: 22px 92px 1fr; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .cov-row:first-child { border-top: none; }
+  .cov-icon { font-weight: 800; }
+  .cov-m { font-weight: 700; }
+  .cov-d { color: var(--muted); font-size: 12px; }
+  .cov-row.ok .cov-icon { color: var(--good); }
+  .cov-row.part .cov-icon { color: #D97706; }
+  .cov-row.none .cov-icon, .cov-row.none .cov-m { color: var(--accent-dark); }
+  .muscle-line { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .bar-row { display: grid; grid-template-columns: 88px 1fr 34px; align-items: center; gap: 10px; padding: 6px 16px; font-size: 13px; }
+  .bar-row .bm { font-weight: 600; }
+  .bar-track { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--gradient); border-radius: 999px; }
+  .bar-row .bn { text-align: right; font-weight: 700; color: var(--accent-dark); }
+  .bar-row.zero .bm, .bar-row.zero .bn { color: #C0C4CC; }
   .b-err { color: var(--accent-dark); font-size: 13px; font-weight: 600; margin: 0 4px 10px; min-height: 1px; }
 </style>
 </head>
@@ -632,6 +668,7 @@
         <p class="eyebrow" id="heroEyebrow">Today's Session</p>
         <h2 id="heroTitle">Full Body A</h2>
         <p class="sub" id="heroSub"></p>
+        <p class="sub" id="heroMuscles"></p>
       </div>
 
       <details id="warmupDetails">
@@ -680,6 +717,12 @@
       </div>
 
       <div class="card">
+        <div class="card-title" id="muscleTitle">Sets This Week by Muscle</div>
+        <p class="b-hint">Ticked sets in the last 7 days, counted for each exercise’s main muscles.</p>
+        <div id="muscleBars" style="padding-bottom:10px"></div>
+      </div>
+
+      <div class="card">
         <div class="card-title" id="liftsTitle">Lifts</div>
         <div id="liftList"></div>
       </div>
@@ -722,7 +765,7 @@
      Paste your Apps Script web app URL here (ends in /exec).
      Leave it blank and the app runs on this device only.
      ============================================================ */
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAUGnHTxsEeTVMTU4yd9N4SUGLBEyA-RAi-7axEHYlt6OX_67JVTCN3etnNVkBd-y-/exec';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjF35OKVv_3mwsLRoT29z-2bvWMbzPtmWgtZJ1R40whhtnc_wXWIhjVNOcvSyaR6bo/exec';
 
   /* ------------------------------------------------------------
      STARTER PROGRAMME
@@ -804,49 +847,186 @@
   };
 
   /* ------------------------------------------------------------
-     EXERCISE LIBRARY — suggestions in the programme builder.
-     SWAPS: picking a home exercise auto-fills its machine version.
+     EXERCISE LIBRARY
+     Built-in starting set. When connected to the Sheet, this is
+     copied into the Exercises / Warmups / Stretches tabs once, and
+     from then on the Sheet is the source of truth (edit it there or
+     add new exercises from the programme builder).
+     Muscles must be from the MUSCLES list.
      ------------------------------------------------------------ */
-  var SWAPS = {
-    "Goblet Squat": "Leg Press", "Back Squat": "Hack Squat", "Front Squat": "Hack Squat",
-    "Bulgarian Split Squat": "Smith Machine Split Squat", "Lunges": "Smith Machine Split Squat",
-    "Hip Thrust": "Hip Thrust Machine", "Glute Bridge": "Hip Thrust Machine",
-    "Romanian Deadlift": "Seated Leg Curl", "Deadlift": "Back Extension", "Good Mornings": "Back Extension",
-    "Chest Press": "Machine Chest Press", "Bench Press": "Machine Chest Press", "Push Ups": "Machine Chest Press",
-    "Incline DB Press": "Incline Machine Press", "DB Chest Fly": "Pec Deck",
-    "Shoulder Press": "Machine Shoulder Press", "Arnold Press": "Machine Shoulder Press",
-    "Lateral Raise": "Machine Lateral Raise", "Face Pull": "Reverse Pec Deck", "Rear Delt Fly": "Reverse Pec Deck",
-    "Bicep Curl": "Machine Bicep Curl", "Hammer Curl": "Cable Rope Hammer Curl",
-    "Tricep Extension": "Cable Tricep Pushdown", "Tricep Dips": "Assisted Dip Machine", "Skull Crushers": "Machine Tricep Extension",
-    "Bent Over Row": "Seated Cable Row", "Single-Arm DB Row": "Machine Row", "Pull Ups": "Assisted Pull-Up Machine",
-    "Lat Pulldown": "Lat Pulldown",
-    "Calf Raises": "Seated Calf Raise", "Step Ups": "Leg Extension",
-    "Reverse Crunches": "Captain's Chair Knee Raise", "Cable Crunch": "Ab Crunch Machine", "Crunches": "Ab Crunch Machine",
-    "Half-Kneeling DB Side Bend": "Rotary Torso Machine", "Russian Twist": "Rotary Torso Machine",
-    "Kettlebell Swing": "Hip Thrust Machine", "Side-Lying Leg Raise": "Hip Abduction Machine"
-  };
-  var GYM_EXTRAS = ["Lying Leg Curl", "Hip Adduction Machine", "Glute Kickback Machine", "Cable Fly",
-    "Cable Lateral Raise", "Cable Bicep Curl", "Standing Calf Raise Machine", "Cable Woodchop", "Smith Machine Squat"];
-  var WARMUP_LIB = ["World's Greatest Stretch (dynamic)", "Ankle Rocks", "Leg Swings", "Shoulder Dislocates (towel/broom)",
-    "Walking Knee Hugs", "Torso Rotations", "Arm Circles", "Cat-Cow", "Hip Circles", "Bodyweight Good Mornings",
-    "Inchworms", "Glute Bridges", "Band Pull-Aparts", "Bodyweight Squats", "Thoracic Rotations"];
-  var STRETCH_LIB = ["Standing Quad Stretch", "Doorway Chest Stretch", "Cross-Body Shoulder Stretch", "Bicep Wall Stretch",
-    "Standing Hamstring Stretch", "Overhead Lat Stretch", "Cross-Body Rear Delt Stretch", "Overhead Tricep Stretch",
-    "Standing Side Reach", "Child's Pose / Seated Forward Reach", "Calf Stretch Against Wall", "Pigeon Pose",
-    "Figure-4 Glute Stretch", "Kneeling Hip Flexor Stretch", "Butterfly Stretch", "Cobra Stretch"];
+  var MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Obliques',
+                 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Hips'];
+
+  var DEFAULT_LIBRARY = (function () {
+    function L(s) { return s ? s.split(/\s*,\s*/) : []; }
+    // [name, commercial gym version, main muscles, secondary muscles, type, equipment]
+    var ex = [
+      // Free weights / bodyweight (with machine swap)
+      ["Goblet Squat", "Leg Press", "Quads, Glutes", "Core", "compound", "Kettlebell / Dumbbell"],
+      ["Back Squat", "Hack Squat", "Quads, Glutes", "Hamstrings, Core", "compound", "Barbell"],
+      ["Front Squat", "Hack Squat", "Quads", "Glutes, Core", "compound", "Barbell"],
+      ["Bulgarian Split Squat", "Smith Machine Split Squat", "Quads, Glutes", "Hamstrings, Hips", "compound", "Dumbbell"],
+      ["Lunges", "Smith Machine Split Squat", "Quads, Glutes", "Hamstrings", "compound", "Dumbbell"],
+      ["Step Ups", "Leg Extension", "Quads, Glutes", "Hamstrings", "compound", "Step / Dumbbell"],
+      ["Hip Thrust", "Hip Thrust Machine", "Glutes", "Hamstrings", "compound", "Barbell / Bench"],
+      ["Glute Bridge", "Hip Thrust Machine", "Glutes", "Hamstrings, Core", "compound", "Bodyweight"],
+      ["Romanian Deadlift", "Seated Leg Curl", "Hamstrings, Glutes", "Back", "compound", "Dumbbell / Barbell"],
+      ["Deadlift", "Back Extension", "Hamstrings, Glutes, Back", "Quads, Core", "compound", "Barbell"],
+      ["Good Mornings", "Back Extension", "Hamstrings", "Back, Glutes", "compound", "Barbell"],
+      ["Kettlebell Swing", "Hip Thrust Machine", "Glutes, Hamstrings", "Core, Shoulders", "compound", "Kettlebell"],
+      ["Calf Raises", "Seated Calf Raise", "Calves", "", "isolation", "Bodyweight / Dumbbell"],
+      ["Side-Lying Leg Raise", "Hip Abduction Machine", "Hips", "Glutes", "isolation", "Bodyweight"],
+      ["Chest Press", "Machine Chest Press", "Chest", "Triceps, Shoulders", "compound", "Dumbbell / Bench"],
+      ["Bench Press", "Machine Chest Press", "Chest", "Triceps, Shoulders", "compound", "Barbell"],
+      ["Incline DB Press", "Incline Machine Press", "Chest, Shoulders", "Triceps", "compound", "Dumbbell"],
+      ["Push Ups", "Machine Chest Press", "Chest", "Triceps, Shoulders, Core", "compound", "Bodyweight"],
+      ["DB Chest Fly", "Pec Deck", "Chest", "Shoulders", "isolation", "Dumbbell"],
+      ["Shoulder Press", "Machine Shoulder Press", "Shoulders", "Triceps", "compound", "Dumbbell"],
+      ["Arnold Press", "Machine Shoulder Press", "Shoulders", "Triceps", "compound", "Dumbbell"],
+      ["Lateral Raise", "Machine Lateral Raise", "Shoulders", "", "isolation", "Dumbbell"],
+      ["Face Pull", "Reverse Pec Deck", "Shoulders, Back", "", "isolation", "Cable"],
+      ["Rear Delt Fly", "Reverse Pec Deck", "Shoulders", "Back", "isolation", "Dumbbell"],
+      ["Bent Over Row", "Seated Cable Row", "Back", "Biceps, Shoulders", "compound", "Dumbbell / Barbell"],
+      ["Single-Arm DB Row", "Machine Row", "Back", "Biceps", "compound", "Dumbbell"],
+      ["Pull Ups", "Assisted Pull-Up Machine", "Back", "Biceps", "compound", "Bar"],
+      ["Lat Pulldown", "", "Back", "Biceps", "compound", "Cable"],
+      ["Bicep Curl", "Machine Bicep Curl", "Biceps", "", "isolation", "Dumbbell"],
+      ["Hammer Curl", "Cable Rope Hammer Curl", "Biceps", "", "isolation", "Dumbbell"],
+      ["Tricep Extension", "Cable Tricep Pushdown", "Triceps", "", "isolation", "Dumbbell / Cable"],
+      ["Skull Crushers", "Machine Tricep Extension", "Triceps", "", "isolation", "Barbell / Dumbbell"],
+      ["Tricep Dips", "Assisted Dip Machine", "Triceps", "Chest, Shoulders", "compound", "Bench"],
+      ["Cable Crunch", "Ab Crunch Machine", "Core", "", "isolation", "Cable"],
+      ["Crunches", "Ab Crunch Machine", "Core", "", "isolation", "Bodyweight"],
+      ["Reverse Crunches", "Captain's Chair Knee Raise", "Core", "Hips", "isolation", "Bodyweight"],
+      ["Dead Bug", "Ab Crunch Machine", "Core", "Hips", "isolation", "Bodyweight"],
+      ["Russian Twist", "Rotary Torso Machine", "Obliques", "Core", "isolation", "Bodyweight / Weight"],
+      ["Half-Kneeling DB Side Bend", "Rotary Torso Machine", "Obliques", "Core", "isolation", "Dumbbell"],
+      // Machines & cables
+      ["Leg Press", "", "Quads, Glutes", "Hamstrings", "compound", "Machine"],
+      ["Hack Squat", "", "Quads, Glutes", "", "compound", "Machine"],
+      ["Smith Machine Squat", "", "Quads, Glutes", "Hamstrings", "compound", "Machine"],
+      ["Smith Machine Split Squat", "", "Quads, Glutes", "Hamstrings", "compound", "Machine"],
+      ["Leg Extension", "", "Quads", "", "isolation", "Machine"],
+      ["Seated Leg Curl", "", "Hamstrings", "Calves", "isolation", "Machine"],
+      ["Lying Leg Curl", "", "Hamstrings", "", "isolation", "Machine"],
+      ["Hip Thrust Machine", "", "Glutes", "Hamstrings", "compound", "Machine"],
+      ["Glute Kickback Machine", "", "Glutes", "Hamstrings", "isolation", "Machine"],
+      ["Hip Abduction Machine", "", "Hips, Glutes", "", "isolation", "Machine"],
+      ["Hip Adduction Machine", "", "Hips", "", "isolation", "Machine"],
+      ["Back Extension", "", "Back, Glutes", "Hamstrings", "compound", "Machine"],
+      ["Seated Calf Raise", "", "Calves", "", "isolation", "Machine"],
+      ["Standing Calf Raise Machine", "", "Calves", "", "isolation", "Machine"],
+      ["Machine Chest Press", "", "Chest", "Triceps, Shoulders", "compound", "Machine"],
+      ["Incline Machine Press", "", "Chest, Shoulders", "Triceps", "compound", "Machine"],
+      ["Pec Deck", "", "Chest", "Shoulders", "isolation", "Machine"],
+      ["Cable Fly", "", "Chest", "Shoulders", "isolation", "Cable"],
+      ["Machine Shoulder Press", "", "Shoulders", "Triceps", "compound", "Machine"],
+      ["Machine Lateral Raise", "", "Shoulders", "", "isolation", "Machine"],
+      ["Cable Lateral Raise", "", "Shoulders", "", "isolation", "Cable"],
+      ["Reverse Pec Deck", "", "Shoulders, Back", "", "isolation", "Machine"],
+      ["Seated Cable Row", "", "Back", "Biceps, Shoulders", "compound", "Cable"],
+      ["Machine Row", "", "Back", "Biceps", "compound", "Machine"],
+      ["Assisted Pull-Up Machine", "", "Back", "Biceps", "compound", "Machine"],
+      ["Machine Bicep Curl", "", "Biceps", "", "isolation", "Machine"],
+      ["Cable Bicep Curl", "", "Biceps", "", "isolation", "Cable"],
+      ["Cable Rope Hammer Curl", "", "Biceps", "", "isolation", "Cable"],
+      ["Cable Tricep Pushdown", "", "Triceps", "", "isolation", "Cable"],
+      ["Machine Tricep Extension", "", "Triceps", "", "isolation", "Machine"],
+      ["Assisted Dip Machine", "", "Triceps", "Chest, Shoulders", "compound", "Machine"],
+      ["Ab Crunch Machine", "", "Core", "", "isolation", "Machine"],
+      ["Captain's Chair Knee Raise", "", "Core", "Hips", "isolation", "Station"],
+      ["Rotary Torso Machine", "", "Obliques", "Core", "isolation", "Machine"],
+      ["Cable Woodchop", "", "Obliques", "Core, Shoulders", "compound", "Cable"]
+    ];
+    // [name, muscles, note]
+    var wu = [
+      ["World's Greatest Stretch (dynamic)", "Hips, Hamstrings, Quads, Back", "Opens hips & t-spine"],
+      ["Ankle Rocks", "Calves, Quads", "Improves squat depth"],
+      ["Leg Swings", "Hamstrings, Hips", "Loosens hips & hamstrings"],
+      ["Shoulder Dislocates (towel/broom)", "Shoulders, Back, Chest", "Preps shoulders for pressing & pulling"],
+      ["Walking Knee Hugs", "Glutes, Hips", "Hip flexor & glute prep"],
+      ["Torso Rotations", "Obliques, Back, Core", "Primes the trunk"],
+      ["Arm Circles", "Shoulders", "General shoulder prep"],
+      ["Cat-Cow", "Back, Core", "Spine mobility"],
+      ["Hip Circles", "Hips, Glutes", "Hip mobility"],
+      ["Bodyweight Good Mornings", "Hamstrings, Back", "Grooves the hip hinge"],
+      ["Inchworms", "Hamstrings, Core, Shoulders", "Full-body wake-up"],
+      ["Glute Bridges", "Glutes, Hamstrings", "Wakes up the glutes"],
+      ["Band Pull-Aparts", "Back, Shoulders", "Upper back activation"],
+      ["Bodyweight Squats", "Quads, Glutes", "Squat pattern prep"],
+      ["Thoracic Rotations", "Back, Obliques", "T-spine mobility"],
+      ["Scapular Push Ups", "Chest, Shoulders", "Shoulder blade prep for pressing"],
+      ["Wrist & Elbow Circles", "Biceps, Triceps", "Elbow & wrist prep for arm work"],
+      ["Pogo Hops", "Calves", "Ankle & calf prep"],
+      ["Slow Dead Bugs", "Core", "Core activation"],
+      ["Lateral Lunges", "Hips, Quads, Glutes", "Opens inner thighs"]
+    ];
+    // [name, muscles, hold]
+    var st = [
+      ["Standing Quad Stretch", "Quads", "20–30s each side"],
+      ["Doorway Chest Stretch", "Chest, Shoulders", "20–30s"],
+      ["Cross-Body Shoulder Stretch", "Shoulders", "20–30s each side"],
+      ["Bicep Wall Stretch", "Biceps", "20–30s each side"],
+      ["Standing Hamstring Stretch", "Hamstrings", "20–30s each side"],
+      ["Overhead Lat Stretch", "Back", "20–30s each side"],
+      ["Cross-Body Rear Delt Stretch", "Shoulders, Back", "20–30s each side"],
+      ["Overhead Tricep Stretch", "Triceps", "20–30s each side"],
+      ["Standing Side Reach", "Obliques", "20–30s each side"],
+      ["Child's Pose / Seated Forward Reach", "Back", "30s"],
+      ["Calf Stretch Against Wall", "Calves", "20–30s each side"],
+      ["Pigeon Pose", "Glutes, Hips", "30s each side"],
+      ["Figure-4 Glute Stretch", "Glutes", "30s each side"],
+      ["Kneeling Hip Flexor Stretch", "Hips, Quads", "30s each side"],
+      ["Butterfly Stretch", "Hips", "30s"],
+      ["Cobra Stretch", "Core", "20–30s"],
+      ["Seated Spinal Twist", "Obliques, Back", "20–30s each side"],
+      ["Thread the Needle", "Back, Shoulders", "20–30s each side"]
+    ];
+    return {
+      exercises: ex.map(function (r) { return { name: r[0], gym: r[1], primary: L(r[2]), secondary: L(r[3]), type: r[4], equipment: r[5] }; }),
+      warmups: wu.map(function (r) { return { name: r[0], muscles: L(r[1]), note: r[2] }; }),
+      stretches: st.map(function (r) { return { name: r[0], muscles: L(r[1]), hold: r[2] }; })
+    };
+  })();
+
+  function lib() {
+    var l = DATA && DATA.library;
+    return (l && l.exercises && l.exercises.length) ? l : DEFAULT_LIBRARY;
+  }
+  function lc(s) { return String(s || '').trim().toLowerCase(); }
+  // Finds an exercise by name, or by being another exercise's gym version
+  function findEx(name) {
+    var n = lc(name), list = lib().exercises, i;
+    if (!n) return null;
+    for (i = 0; i < list.length; i++) if (lc(list[i].name) === n) return list[i];
+    for (i = 0; i < list.length; i++) if (lc(list[i].gym) === n) return list[i];
+    return null;
+  }
+  function findIn(list, name) {
+    var n = lc(name);
+    for (var i = 0; i < list.length; i++) if (lc(list[i].name) === n) return list[i];
+    return null;
+  }
+  function musclesOf(name, which) {
+    var e = findEx(name);
+    if (!e) return [];
+    return which === 'all' ? e.primary.concat(e.secondary) : e.primary;
+  }
 
   function fillDatalists() {
     function opts(list) {
       var seen = {};
-      return list.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; })
+      return list.filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; })
         .sort().map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
     }
-    var home = Object.keys(SWAPS);
-    var gym = Object.keys(SWAPS).map(function (k) { return SWAPS[k]; }).concat(GYM_EXTRAS);
-    document.getElementById('dl-ex').innerHTML = opts(home.concat(gym));
+    var L = lib();
+    var names = L.exercises.map(function (e) { return e.name; });
+    var gym = L.exercises.map(function (e) { return e.gym; }).concat(
+      L.exercises.filter(function (e) { return /machine|cable|station/i.test(e.equipment); }).map(function (e) { return e.name; }));
+    document.getElementById('dl-ex').innerHTML = opts(names);
     document.getElementById('dl-gym').innerHTML = opts(gym);
-    document.getElementById('dl-warm').innerHTML = opts(WARMUP_LIB);
-    document.getElementById('dl-stretch').innerHTML = opts(STRETCH_LIB);
+    document.getElementById('dl-warm').innerHTML = opts(L.warmups.map(function (w) { return w.name; }));
+    document.getElementById('dl-stretch').innerHTML = opts(L.stretches.map(function (s) { return s.name; }));
   }
 
   /* ------------------------------------------------------------
@@ -884,6 +1064,7 @@
   var currentUser = lsGet(USER_KEY, null);
   var syncState = SCRIPT_URL ? 'syncing' : 'local';
   var flushing = false;
+  var seedTried = false;
 
   function persist() { lsSet(CACHE_KEY, serverData); lsSet(QUEUE_KEY, queue); }
   function recompute() {
@@ -896,7 +1077,17 @@
 
   function applyOp(d, op) {
     if (!d.programs) d.programs = {};
-    if (op.action === 'saveProgram') {
+    if (op.action === 'seedLibrary') {
+      if (!d.library || !d.library.exercises || !d.library.exercises.length) d.library = clone(op.library);
+    } else if (op.action === 'saveLibraryItem') {
+      if (!d.library || !d.library.exercises || !d.library.exercises.length) d.library = clone(DEFAULT_LIBRARY);
+      var key = { exercise: 'exercises', warmup: 'warmups', stretch: 'stretches' }[op.kind];
+      var list = d.library[key], found = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].name.toLowerCase() === op.item.name.toLowerCase()) { list[i] = clone(op.item); found = true; }
+      }
+      if (!found) list.push(clone(op.item));
+    } else if (op.action === 'saveProgram') {
       d.programs[op.user] = clone(op.program);
       if (d.users[op.user] && typeof op.currentIndex === 'number') d.users[op.user].currentIndex = op.currentIndex;
     } else if (op.action === 'addUser') {
@@ -953,6 +1144,14 @@
         if (j2.ok) { serverData = j2.data; persist(); }
       }
       setSync('ok');
+      var sl = serverData.library;
+      if ((!sl || !sl.exercises || !sl.exercises.length) && !seedTried) {
+        seedTried = true;   // once per load, in case the Sheet script is an older version
+        queue.push({ action: 'seedLibrary', user: currentUser || 'app', library: DEFAULT_LIBRARY });
+        persist();
+        flushing = false;
+        return flush();
+      }
     } catch (e) {
       setSync('offline');
     }
@@ -1091,6 +1290,12 @@
     document.getElementById('heroTitle').textContent = w.name;
     document.getElementById('heroEyebrow').textContent = 'Today’s Session · Day ' + (idx + 1) + ' of ' + prog.days.length;
     document.getElementById('heroSub').textContent = (mode === 'home' && !prog.starter) ? 'Home Gym' : EQUIPMENT[mode];
+    var worked = {};
+    w.exercises.forEach(function (ex) {
+      (findEx(exName(ex, mode)) ? musclesOf(exName(ex, mode)) : musclesOf(ex.home)).forEach(function (m) { worked[m] = 1; });
+    });
+    var wl = MUSCLES.filter(function (m) { return worked[m]; });
+    document.getElementById('heroMuscles').textContent = wl.length ? '💪 ' + wl.join(' · ') : '';
     document.getElementById('editProgBtn').textContent = prog.starter ? '✏️ Build my own programme' : '✏️ Edit my programme';
 
     var btns = document.querySelectorAll('#modeToggle button');
@@ -1158,6 +1363,10 @@
             '<span class="exercise-name">' + esc(name) + '</span>' +
             (swapped ? '<span class="swap-tag" title="Swapped from ' + esc(ex.home) + '">MACHINE</span>' : '') +
             (ex.sets ? '<span class="sets-reps">' + esc(ex.sets) + '</span>' : '') +
+            (function () {
+              var e = findEx(name) || findEx(ex.home);
+              return e ? '<span class="muscle-line">💪 ' + esc(e.primary.join(', ')) + (e.secondary.length ? ' <span style="opacity:.7">+ ' + esc(e.secondary.join(', ')) + '</span>' : '') + '</span>' : '';
+            })() +
             lastHtml +
           '</div>' +
           '<div class="ex-right">' +
@@ -1197,6 +1406,10 @@
     }
     if (act === 'tick') {
       var ri = +actEl.closest('.set-row').getAttribute('data-row');
+      if (!rows[ri].done && String(rows[ri].r).trim() === '') {
+        actEl.closest('.set-row').querySelector('.in-r').focus();   // need reps before ticking
+        return;
+      }
       rows[ri].done = !rows[ri].done;
       // Carry weight down to the next empty set to save typing
       if (rows[ri].done && rows[ri + 1] && !rows[ri + 1].w && rows[ri].w) rows[ri + 1].w = rows[ri].w;
@@ -1322,6 +1535,22 @@
 
     document.getElementById('liftsTitle').textContent =
       progressUser ? (progressUser === currentUser ? 'My Lifts' : progressUser + '’s Lifts') : 'Lifts';
+
+    // Sets per muscle, last 7 days
+    var mCount = {};
+    MUSCLES.forEach(function (m) { mCount[m] = 0; });
+    DATA.logs.forEach(function (l) {
+      if (l.user !== progressUser || new Date(l.ts).getTime() < weekAgo) return;
+      musclesOf(l.exercise).forEach(function (m) { if (m in mCount) mCount[m]++; });
+    });
+    var mMax = Math.max.apply(null, MUSCLES.map(function (m) { return mCount[m]; })) || 1;
+    document.getElementById('muscleTitle').textContent =
+      (progressUser && progressUser !== currentUser ? progressUser + '’s ' : '') + 'Sets This Week by Muscle';
+    document.getElementById('muscleBars').innerHTML = MUSCLES.map(function (m) {
+      return '<div class="bar-row' + (mCount[m] ? '' : ' zero') + '"><span class="bm">' + m + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(mCount[m] / mMax * 100) + '%"></div></div>' +
+        '<span class="bn">' + mCount[m] + '</span></div>';
+    }).join('');
 
     // Order lifts by program order, then anything else
     var order = [];
@@ -1454,10 +1683,11 @@
   var edit = null;        // { days: [...] }
   var editDay = 0;
   var editDirty = false;
+  var newTags = {};       // muscles picked for exercises not yet in the library
   var SECTIONS = {
-    warmup:    { title: 'Warm-Up Mobility',        add: '+ Add warm-up move', hint: 'Dynamic moves before you start.' },
-    exercises: { title: 'Exercises',               add: '+ Add exercise',     hint: 'Purple box = commercial gym version. Leave it blank to do the same exercise at both. Picking a common exercise fills in a machine swap for you.' },
-    stretches: { title: 'Post-Workout Stretches',  add: '+ Add stretch',      hint: 'Type an exercise name as the target and it follows the Home/Gym toggle.' }
+    warmup:    { title: 'Warm-Up Mobility',       add: '+ Add your own warm-up', hint: 'Suggestions match the muscles today’s exercises work. Tap to add.' },
+    exercises: { title: 'Exercises',              add: '+ Add exercise',         hint: 'Pick from the library to fill in the muscles and machine swap. Purple box = commercial gym version; leave blank to do the same exercise at both.' },
+    stretches: { title: 'Post-Workout Stretches', add: '+ Add your own stretch', hint: 'Suggestions match today’s exercises. The target follows the Home/Gym toggle.' }
   };
 
   function blankItem(sec) {
@@ -1470,12 +1700,108 @@
     edit = clone({ days: p.days });
     editDay = Math.min(dayIndex(), edit.days.length - 1);
     editDirty = false;
+    newTags = {};
     document.getElementById('builderErr').textContent = '';
     showView('builder');
   }
 
+  // Muscles a day works (main muscles only), most-hit first
+  function dayMuscles(day) {
+    var count = {};
+    day.exercises.forEach(function (e) {
+      musclesOf(e.home).forEach(function (m) { count[m] = (count[m] || 0) + 1; });
+    });
+    return Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
+  }
+  function overlap(a, b) { return a.filter(function (x) { return b.indexOf(x) >= 0; }).length; }
+
+  function suggestions(day, sec) {
+    var muscles = dayMuscles(day);
+    if (!muscles.length) return [];
+    var have = day[sec].map(function (x) { return lc(x.name); });
+    var pool = sec === 'warmup' ? lib().warmups : lib().stretches;
+    return pool
+      .map(function (it) { return { it: it, score: overlap(it.muscles, muscles) }; })
+      .filter(function (x) { return x.score > 0 && have.indexOf(lc(x.it.name)) < 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 6)
+      .map(function (x) { return x.it; });
+  }
+  // Which exercise in the day a stretch belongs to
+  function stretchTargetFor(day, st) {
+    for (var i = 0; i < day.exercises.length; i++) {
+      if (overlap(musclesOf(day.exercises[i].home), st.muscles)) return day.exercises[i].home;
+    }
+    return st.muscles.join(', ');
+  }
+
+  function sugHtml(sec) {
+    var day = edit.days[editDay];
+    var list = suggestions(day, sec);
+    if (!list.length) return '';
+    return '<div class="sug-row">' + list.map(function (it) {
+      return '<button class="sug-chip" data-act="sug" data-sec="' + sec + '" data-name="' + esc(it.name) + '">+ ' + esc(it.name) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function libNoteHtml(ex) {
+    var name = String(ex.home || '').trim();
+    if (!name) return '';
+    var e = findEx(name);
+    if (e) {
+      var main = e.primary.join(', ');
+      var sec = e.secondary.length ? ' <span class="muted">+ ' + esc(e.secondary.join(', ')) + '</span>' : '';
+      return '<div class="lib-ok">💪 ' + esc(main) + sec + '</div>';
+    }
+    var picked = newTags[lc(name)] || [];
+    return '<div class="lib-new"><div class="lib-new-title">New exercise: tag the main muscles to add it to the shared library</div>' +
+      '<div class="tag-row">' + MUSCLES.map(function (m) {
+        return '<button class="tag' + (picked.indexOf(m) >= 0 ? ' on' : '') + '" data-act="tag" data-m="' + m + '">' + m + '</button>';
+      }).join('') + '</div>' +
+      '<button class="small-btn lib-save" data-act="saveLib"' + (picked.length ? '' : ' disabled') + '>Add to library</button></div>';
+  }
+
+  function coverageHtml() {
+    var main = {}, sec = {};
+    MUSCLES.forEach(function (m) { main[m] = []; sec[m] = []; });
+    edit.days.forEach(function (d, di) {
+      d.exercises.forEach(function (x) {
+        var e = findEx(x.home);
+        if (!e) return;
+        e.primary.forEach(function (m) { if (main[m] && main[m].indexOf(dayKey(di)) < 0) main[m].push(dayKey(di)); });
+        e.secondary.forEach(function (m) { if (sec[m] && sec[m].indexOf(dayKey(di)) < 0 && main[m].indexOf(dayKey(di)) < 0) sec[m].push(dayKey(di)); });
+      });
+    });
+    var unknown = 0;
+    edit.days.forEach(function (d) { d.exercises.forEach(function (x) { if (String(x.home).trim() && !findEx(x.home)) unknown++; }); });
+    var rows = MUSCLES.map(function (m) {
+      var status = main[m].length ? 'ok' : (sec[m].length ? 'part' : 'none');
+      var icon = status === 'ok' ? '✓' : (status === 'part' ? '~' : '✗');
+      var detail = main[m].length ? 'Day ' + main[m].join(', ') : '';
+      if (sec[m].length) detail += (detail ? ' · ' : '') + 'assists on ' + sec[m].join(', ');
+      if (!detail) detail = 'Not worked';
+      return '<div class="cov-row ' + status + '"><span class="cov-icon">' + icon + '</span><span class="cov-m">' + m + '</span><span class="cov-d">' + detail + '</span></div>';
+    }).join('');
+    return '<div class="card-title">Muscle Coverage</div>' +
+      '<p class="b-hint">Whole programme. ✓ main focus on at least one day · ~ only as a helper muscle · ✗ not worked.' +
+      (unknown ? ' ' + unknown + ' exercise' + (unknown === 1 ? ' isn’t' : 's aren’t') + ' in the library yet so ' + (unknown === 1 ? 'isn’t' : 'aren’t') + ' counted.' : '') + '</p>' +
+      '<div class="cov-list">' + rows + '</div>';
+  }
+
+  // Only touch the DOM when something changed, so a tap that blurs a
+  // text box doesn't lose its target button mid-tap
+  function setHtml(el, html) {
+    if (el && el._html !== html) { el.innerHTML = html; el._html = html; }
+  }
+  function refreshDerived() {
+    setHtml(document.getElementById('sug-warmup'), sugHtml('warmup'));
+    setHtml(document.getElementById('sug-stretches'), sugHtml('stretches'));
+    setHtml(document.getElementById('coverageCard'), coverageHtml());
+  }
+
   function renderBuilder() {
     if (!edit) return;
+    fillDatalists();
     var others = Object.keys(DATA.programs).filter(function (n) {
       var p = DATA.programs[n];
       return p && p.days && p.days.length;
@@ -1496,7 +1822,8 @@
         var fields = sec === 'exercises'
           ? '<input data-f="home" list="dl-ex" placeholder="Exercise" value="' + esc(it.home) + '">' +
             '<input data-f="gym" class="gym-in" list="dl-gym" placeholder="Commercial gym version (optional)" value="' + esc(it.gym) + '">' +
-            '<input data-f="sets" placeholder="Sets × reps, e.g. 3 × 10" value="' + esc(it.sets) + '">'
+            '<input data-f="sets" placeholder="Sets × reps, e.g. 3 × 10" value="' + esc(it.sets) + '">' +
+            '<div class="lib-note">' + libNoteHtml(it) + '</div>'
           : '<input data-f="name" list="' + (sec === 'warmup' ? 'dl-warm' : 'dl-stretch') + '" placeholder="' + (sec === 'warmup' ? 'Warm-up move' : 'Stretch') + '" value="' + esc(it.name) + '">' +
             '<input data-f="target" placeholder="' + (sec === 'warmup' ? 'What it’s for (optional)' : 'Target exercise or muscle (optional)') + '" value="' + esc(it.target) + '">';
         return '<div class="b-item" data-sec="' + sec + '" data-i="' + i + '">' +
@@ -1507,8 +1834,9 @@
             '<button data-act="del" aria-label="Remove">✕</button>' +
           '</div></div>';
       }).join('');
+      var sug = sec === 'exercises' ? '' : '<div id="sug-' + sec + '">' + sugHtml(sec) + '</div>';
       return '<div class="card"><div class="card-title">' + cfg.title + '</div>' +
-        '<p class="b-hint">' + cfg.hint + '</p>' + items +
+        '<p class="b-hint">' + cfg.hint + '</p>' + sug + items +
         '<button class="b-add" data-act="add" data-sec="' + sec + '">' + cfg.add + '</button></div>';
     }
 
@@ -1522,14 +1850,41 @@
         '<input id="dayNameInput" placeholder="Day name, e.g. Legs" value="' + esc(day.name) + '">' +
         (edit.days.length > 1 ? '<button class="del-day" data-act="delDay">Delete day</button>' : '') +
       '</div></div>' +
-      section('warmup') + section('exercises') + section('stretches');
+      section('exercises') + section('warmup') + section('stretches') +
+      '<div class="card" id="coverageCard">' + coverageHtml() + '</div>';
+
+    // Remember what each live area holds so refreshes can skip no-ops
+    var notes = document.querySelectorAll('.b-item[data-sec="exercises"] .lib-note');
+    for (var n = 0; n < notes.length; n++) notes[n]._html = libNoteHtml(day.exercises[n]);
+    var sw = document.getElementById('sug-warmup'); if (sw) sw._html = sugHtml('warmup');
+    var ss = document.getElementById('sug-stretches'); if (ss) ss._html = sugHtml('stretches');
+    document.getElementById('coverageCard')._html = coverageHtml();
   }
 
   document.getElementById('builderBody').addEventListener('click', function (e) {
     var btn = e.target.closest('[data-act]');
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var act = btn.getAttribute('data-act');
     var day = edit.days[editDay];
+    var item = btn.closest('.b-item');
+
+    if (act === 'tag' || act === 'saveLib') {
+      var ex = day.exercises[+item.getAttribute('data-i')];
+      var key = lc(ex.home);
+      var picked = newTags[key] || (newTags[key] = []);
+      if (act === 'tag') {
+        var m = btn.getAttribute('data-m');
+        var at = picked.indexOf(m);
+        if (at >= 0) picked.splice(at, 1); else picked.push(m);
+        setHtml(item.querySelector('.lib-note'), libNoteHtml(ex));
+        return;
+      }
+      var newItem = { name: String(ex.home).trim(), gym: String(ex.gym || '').trim(), primary: picked.slice(), secondary: [], type: '', equipment: '' };
+      delete newTags[key];
+      dispatch({ action: 'saveLibraryItem', user: currentUser, kind: 'exercise', item: newItem });
+      renderBuilder();
+      return;
+    }
 
     if (act === 'copy') {
       var from = document.getElementById('copyFrom').value;
@@ -1549,10 +1904,19 @@
       if (!confirm('Delete Day ' + dayKey(editDay) + ' (' + (day.name || 'untitled') + ')?')) return;
       edit.days.splice(editDay, 1);
       editDay = Math.max(0, editDay - 1);
+    } else if (act === 'sug') {
+      var sec = btn.getAttribute('data-sec');
+      var name = btn.getAttribute('data-name');
+      if (sec === 'warmup') {
+        var w = findIn(lib().warmups, name);
+        day.warmup.push({ name: w.name, target: w.note || w.muscles.join(', ') });
+      } else {
+        var st = findIn(lib().stretches, name);
+        day.stretches.push({ name: st.name, target: stretchTargetFor(day, st) });
+      }
     } else if (act === 'add') {
       day[btn.getAttribute('data-sec')].push(blankItem(btn.getAttribute('data-sec')));
     } else {
-      var item = btn.closest('.b-item');
       if (!item) return;
       var list = day[item.getAttribute('data-sec')];
       var i = +item.getAttribute('data-i');
@@ -1580,16 +1944,29 @@
     editDirty = true;
   });
 
-  // Picking a home exercise fills in its machine swap if the gym box is empty
+  // When an exercise name is finished: match the library's spelling,
+  // fill in the machine swap, and refresh muscles / suggestions / coverage
   document.getElementById('builderBody').addEventListener('change', function (e) {
     if (e.target.getAttribute('data-f') !== 'home') return;
     var item = e.target.closest('.b-item');
     var ex = edit.days[editDay].exercises[+item.getAttribute('data-i')];
-    var swap = SWAPS[ex.home.trim()];
-    if (swap && !ex.gym) {
-      ex.gym = swap === ex.home.trim() ? '' : swap;
-      item.querySelector('[data-f="gym"]').value = ex.gym;
+    var hit = findIn(lib().exercises, ex.home);
+    if (hit) {
+      ex.home = hit.name;
+      e.target.value = hit.name;
+      if (!ex.gym && hit.gym) {
+        ex.gym = hit.gym;
+        item.querySelector('[data-f="gym"]').value = hit.gym;
+      }
     }
+    // Short delay so a tap that caused this blur lands on its button first
+    setTimeout(function () {
+      if (!edit) return;
+      var fresh = document.querySelector('.b-item[data-sec="exercises"][data-i="' + item.getAttribute('data-i') + '"] .lib-note');
+      var cur = edit.days[editDay].exercises[+item.getAttribute('data-i')];
+      if (fresh && cur) setHtml(fresh, libNoteHtml(cur));
+      refreshDerived();
+    }, 350);
   });
 
   function cleanProgram(p) {
