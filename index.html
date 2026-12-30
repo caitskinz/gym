@@ -137,11 +137,14 @@
     color: var(--accent-dark);
   }
   .sync {
+    background: none;
+    border: none;
+    padding: 4px 0 4px 12px;
     text-align: right;
     font-size: 11px;
     color: var(--muted);
   }
-  .sync.warn { color: var(--accent-dark); }
+  .sync.warn { color: var(--accent-dark); font-weight: 700; }
 
   /* Cycle progress dots */
   .cycle-track {
@@ -314,11 +317,15 @@
     border: 1px dashed var(--line);
     background: none;
     border-radius: 10px;
-    padding: 9px;
+    padding: 9px 2px;
+    white-space: nowrap;
     font-size: 13px;
     font-weight: 600;
     color: var(--muted);
   }
+  .ex-item.skipped .ex-head > div:first-child { opacity: 0.45; }
+  .ex-item.skipped .exercise-name { text-decoration: line-through; }
+  .skip-badge { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 3px 8px; }
   .hint { font-size: 11px; color: var(--muted); margin: 8px 0 0; }
 
   /* Warm-up / stretches */
@@ -378,6 +385,45 @@
   }
   .complete-btn:active { transform: scale(0.98); }
 
+  /* Rest timer */
+  .rest-bar {
+    position: fixed;
+    left: 18px;
+    right: 18px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: 444px;
+    margin: 0 auto;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 8px 11px 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  }
+  .rest-bar.show { display: flex; }
+  .rest-info { flex: 1; min-width: 0; }
+  .rest-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .rest-time { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .rest-bar button {
+    height: 44px;
+    min-width: 48px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 0 10px;
+  }
+  .rest-fill { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--accent); transform-origin: left; }
+  .rest-bar.over { background: var(--good); border-color: var(--good); color: #fff; }
+  .rest-bar.over .rest-label { color: #fff; }
+  .rest-bar.over .rest-fill, .rest-bar.over [data-rest="-15"], .rest-bar.over [data-rest="15"] { display: none; }
+  .app.resting { padding-bottom: 180px; }
+
   /* Done screen */
   .done-screen {
     display: none;
@@ -403,6 +449,8 @@
   .checkmark svg { width: 42px; height: 42px; }
   .done-screen h2 { margin: 0 0 6px 0; font-size: 22px; }
   .done-screen p { margin: 0 0 18px 0; color: var(--muted); font-size: 14px; }
+  .done-screen #doneMissed { max-width: 300px; margin-top: -8px; font-size: 13px; line-height: 1.4; }
+  .done-screen #doneMissed:empty { display: none; }
   .pr-list { margin: 0 0 22px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
   .pr-chip {
     background: var(--accent-soft);
@@ -684,6 +732,61 @@
   .sess-add { border: 1px dashed var(--line); background: none; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .sess-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .sess-actions .del-day { padding: 13px; }
+  /* Library picker (replaces <datalist>, which is unreliable on phones) */
+  .b-fields input[data-pick] {
+    cursor: pointer;
+    padding-right: 30px;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
+  #pickSheet { bottom: auto; height: 100%; z-index: 60; }
+  .pick { display: flex; flex-direction: column; height: 90%; padding-bottom: 0; }
+  .pick-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pick-top h3 { margin: 0; }
+  .pick-top button { background: none; border: none; color: var(--accent-dark); font-size: 15px; font-weight: 700; padding: 10px 0 10px 16px; }
+  .pick-search {
+    width: 100%;
+    flex: none;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px; /* 16px stops iOS zooming */
+    color: var(--ink);
+  }
+  .pick-search:focus { outline: none; border-color: var(--accent); }
+  .pick-tags { display: flex; flex: none; gap: 6px; overflow-x: auto; margin: 10px -18px; padding: 0 18px; scrollbar-width: none; }
+  .pick-tags::-webkit-scrollbar { display: none; }
+  .pick-tags .tag { flex: none; padding: 8px 13px; }
+  .pick-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -18px;
+    border-top: 1px solid var(--line);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .pick-group { padding: 14px 18px 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .pick-row {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    padding: 11px 18px;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pick-row small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .pick-row.sel { background: var(--accent-soft); }
+  .pick-row.special { color: var(--accent-dark); }
   .b-err { color: var(--accent-dark); font-size: 13px; font-weight: 600; margin: 0 4px 10px; min-height: 1px; }
 </style>
 </head>
@@ -710,7 +813,7 @@
       </div>
       <div class="sub-bar">
         <button class="edit-link" id="editProgBtn">✏️ Edit my programme</button>
-        <div class="sync" id="syncStatus"></div>
+        <button class="sync" id="syncStatus" aria-live="polite"></button>
       </div>
 
       <div class="cycle-track" id="cycleTrack"></div>
@@ -738,6 +841,17 @@
         <p class="general-note" id="stretchNote">Hold each stretch ~20–30 seconds per side.</p>
       </details>
 
+      <div class="rest-bar" id="restBar">
+        <div class="rest-info">
+          <div class="rest-label" id="restLabel" aria-live="polite">Rest</div>
+          <div class="rest-time" id="restTime" role="timer"></div>
+        </div>
+        <button data-rest="-15" aria-label="15 seconds less">−15</button>
+        <button data-rest="15" aria-label="15 seconds more">+15</button>
+        <button data-rest="skip" id="restSkip">Skip</button>
+        <div class="rest-fill" id="restFill"></div>
+      </div>
+
       <button class="complete-btn" id="completeBtn">Mark Workout Complete</button>
     </div>
 
@@ -750,6 +864,7 @@
       </div>
       <h2>Nice work!</h2>
       <p id="doneSub">Full Body A complete</p>
+      <p id="doneMissed"></p>
       <div class="pr-list" id="prList"></div>
       <div class="next-pill">Next up: <span id="nextLabel">Full Body B</span></div>
       <button class="ok-btn" id="okBtn">Done</button>
@@ -770,7 +885,7 @@
 
       <div class="card">
         <div class="card-title" id="muscleTitle">Sets This Week by Muscle</div>
-        <p class="b-hint">Ticked sets in the last 7 days, counted for each exercise’s main muscles.</p>
+        <p class="b-hint">Logged sets in the last 7 days, counted for each exercise’s main muscles.</p>
         <div id="muscleBars" style="padding-bottom:10px"></div>
       </div>
 
@@ -798,10 +913,18 @@
 
   </div>
 
-  <datalist id="dl-ex"></datalist>
-  <datalist id="dl-gym"></datalist>
-  <datalist id="dl-warm"></datalist>
-  <datalist id="dl-stretch"></datalist>
+  <!-- LIBRARY PICKER -->
+  <div class="sheet-backdrop" id="pickSheet">
+    <div class="sheet pick" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+      <div class="pick-top">
+        <h3 id="pickTitle"></h3>
+        <button id="pickClose">Cancel</button>
+      </div>
+      <input class="pick-search" id="pickSearch" aria-label="Search or type your own" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <div class="pick-tags" id="pickTags"></div>
+      <div class="pick-list" id="pickList"></div>
+    </div>
+  </div>
 
   <!-- USER PICKER -->
   <!-- EDIT A PAST WORKOUT -->
@@ -1084,22 +1207,6 @@
     return which === 'all' ? e.primary.concat(e.secondary) : e.primary;
   }
 
-  function fillDatalists() {
-    function opts(list) {
-      var seen = {};
-      return list.filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; })
-        .sort().map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
-    }
-    var L = lib();
-    var names = L.exercises.map(function (e) { return e.name; });
-    var gym = L.exercises.map(function (e) { return e.gym; }).concat(
-      L.exercises.filter(function (e) { return /machine|cable|station/i.test(e.equipment); }).map(function (e) { return e.name; }));
-    document.getElementById('dl-ex').innerHTML = opts(names);
-    document.getElementById('dl-gym').innerHTML = opts(gym);
-    document.getElementById('dl-warm').innerHTML = opts(L.warmups.map(function (w) { return w.name; }));
-    document.getElementById('dl-stretch').innerHTML = opts(L.stretches.map(function (s) { return s.name; }));
-  }
-
   /* ------------------------------------------------------------
      STORAGE
      ------------------------------------------------------------ */
@@ -1135,6 +1242,7 @@
   var currentUser = lsGet(USER_KEY, null);
   var syncState = SCRIPT_URL ? 'syncing' : 'local';
   var flushing = false;
+  var stuckError = '';   // why the Sheet refused the change at the front of the queue
   var seedTried = false;
 
   function persist() { lsSet(CACHE_KEY, serverData); lsSet(QUEUE_KEY, queue); }
@@ -1196,6 +1304,32 @@
     flush();
   }
 
+  // Safe to drop if the Sheet refuses them: nothing anyone typed is lost
+  var SKIPPABLE = ['seedLibrary', 'setMode'];
+
+  function describeOp(op) {
+    var names = { saveSession: 'Workout', editSession: 'Workout edit', deleteSession: 'Workout deletion',
+                  saveProgram: 'Programme', saveLibraryItem: 'New library exercise', addUser: 'New person' };
+    return (names[op.action] || op.action) + (op.item ? ' "' + op.item.name + '"' : '') + ' for ' + op.user +
+      (op.ts ? ', ' + fmtDate(op.ts) : '');
+  }
+
+  // Tapping the warning tries again; if it still fails, offers a way out
+  async function retryStuck() {
+    if (syncState !== 'stuck' && syncState !== 'offline') return;
+    await flush();
+    if (syncState !== 'stuck' || !queue.length) return;
+    var op = queue[0];
+    if (confirm('The Sheet still won’t save this:\n\n' + describeOp(op) + '\nReason: ' + stuckError +
+        '\n\nIt’s safe on this phone. Tap Cancel to keep it and try again later, or OK to permanently delete this change so the others can sync.')) {
+      if (queue[0] === op) queue.shift();
+      persist();
+      recompute();
+      render();
+      flush();
+    }
+  }
+
   async function flush() {
     if (!SCRIPT_URL) {
       queue.forEach(function (op) { applyOp(serverData, op); });
@@ -1207,6 +1341,7 @@
     }
     if (flushing) return;
     flushing = true;
+    stuckError = '';
     setSync('syncing');
     try {
       var posted = false;
@@ -1214,7 +1349,12 @@
         var res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(queue[0]) });
         var json = await res.json();
         if (json.ok) { serverData = json.data; posted = true; }
-        else { console.warn('Sheet rejected a change, skipping it:', json.error); }
+        else if (SKIPPABLE.indexOf(queue[0].action) < 0) {
+          // Keep it (and everything after it, in order) until it saves
+          stuckError = String(json.error || 'No reason given');
+          console.warn('Sheet rejected a change, keeping it:', stuckError);
+          break;
+        }
         queue.shift();
         persist();
       }
@@ -1223,9 +1363,9 @@
         var j2 = await r2.json();
         if (j2.ok) { serverData = j2.data; persist(); }
       }
-      setSync('ok');
+      setSync(stuckError ? 'stuck' : 'ok');
       var sl = serverData.library;
-      if ((!sl || !sl.exercises || !sl.exercises.length) && !seedTried) {
+      if (!stuckError && (!sl || !sl.exercises || !sl.exercises.length) && !seedTried) {
         seedTried = true;   // once per load, in case the Sheet script is an older version
         queue.push({ action: 'seedLibrary', user: currentUser || 'app', library: DEFAULT_LIBRARY });
         persist();
@@ -1237,16 +1377,19 @@
     }
     flushing = false;
     recompute();
-    render();
+    renderAfterSync();
+    // Something was saved while we were finishing up: send it now
+    if (syncState === 'ok' && queue.length) return flush();
   }
 
   function setSync(s) {
     syncState = s;
     var el = document.getElementById('syncStatus');
-    el.classList.toggle('warn', s === 'offline');
+    el.classList.toggle('warn', s === 'offline' || s === 'stuck');
     if (s === 'local') el.textContent = 'Saved on this device only';
     else if (s === 'syncing') el.textContent = 'Syncing…';
     else if (s === 'ok') el.textContent = '✓ Synced with the crew';
+    else if (s === 'stuck') el.textContent = '⚠️ ' + queue.length + ' change' + (queue.length === 1 ? '' : 's') + ' not saved to the Sheet · Tap to retry';
     else el.textContent = 'Offline · ' + queue.length + ' change' + (queue.length === 1 ? '' : 's') + ' waiting to sync';
   }
 
@@ -1326,13 +1469,33 @@
     }
     return draft[name];
   }
+  function isSkipped(rows) { return rows.length > 0 && rows.every(function (r) { return r.skip; }); }
 
   /* ------------------------------------------------------------
      RENDER — WORKOUT
      ------------------------------------------------------------ */
   var view = 'main';
 
+  var renderWaiting = false;   // a sync finished while someone was typing
+  var renderedKey = '';        // which exercises are on screen
+
+  function exercisesKey() {
+    var mode = myMode();
+    return JSON.stringify([currentUser, today().exercises.map(function (ex) { return exName(ex, mode); })]);
+  }
+  function typingSet() {
+    var a = document.activeElement;
+    return view === 'main' && a && a.tagName === 'INPUT' && a.closest('#exerciseList');
+  }
+  // Redrawing replaces the boxes and closes the keyboard, so hold off until
+  // typing stops (unless the exercises themselves have changed)
+  function renderAfterSync() {
+    if (typingSet() && renderedKey === exercisesKey()) { renderWaiting = true; return; }
+    render();
+  }
+
   function render() {
+    renderWaiting = false;
     renderUserChip();
     if (view === 'progress') renderProgress();
     else if (view === 'main') renderWorkout();
@@ -1409,11 +1572,13 @@
   function renderExercises(w, mode) {
     var exList = document.getElementById('exerciseList');
     exList.innerHTML = '';
+    renderedKey = exercisesKey();
     w.exercises.forEach(function (ex, i) {
       var name = exName(ex, mode);
       var rows = currentUser ? rowsFor(name) : [];
       var doneCount = rows.filter(function (r) { return r.done; }).length;
       var last = currentUser ? lastSession(currentUser, name) : null;
+      var skipped = isSkipped(rows);
       var swapped = mode === 'gym' && ex.gym && ex.gym !== ex.home;
 
       var lastHtml = '';
@@ -1424,7 +1589,7 @@
       }
 
       var li = document.createElement('li');
-      li.className = 'ex-item' + (openItems[name] ? ' open' : '');
+      li.className = 'ex-item' + (openItems[name] ? ' open' : '') + (skipped ? ' skipped' : '');
       li.setAttribute('data-idx', i);
 
       var setRows = rows.map(function (r, ri) {
@@ -1450,19 +1615,21 @@
             lastHtml +
           '</div>' +
           '<div class="ex-right">' +
-            (doneCount ? '<span class="done-badge">' + doneCount + ' ✓</span>' : '') +
+            (skipped ? '<span class="skip-badge">Skipped</span>' : doneCount ? '<span class="done-badge">' + doneCount + ' ✓</span>' : '') +
             '<div class="exercise-num">' + (i + 1) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="log-panel">' +
+        '<div class="log-panel">' + (skipped ?
+          '<div class="set-actions"><button data-act="skip">Put back in today’s workout</button></div>' :
           '<div class="set-head"><span>Set</span><span>kg</span><span></span><span>Reps</span><span></span></div>' +
           setRows +
           '<div class="set-actions">' +
             '<button data-act="add">+ Add set</button>' +
             (rows.length > 1 ? '<button data-act="remove">− Remove set</button>' : '') +
+            '<button data-act="skip">Skip today</button>' +
           '</div>' +
-          '<p class="hint">Tick ✓ each set as you finish it — only ticked sets are saved. Leave kg blank for bodyweight.' +
-          (swapped ? ' Swapped in for ' + esc(ex.home) + '.' : '') + '</p>' +
+          '<p class="hint">Every set with reps is logged when you mark the workout complete. Ticking ✓ is optional and starts the rest timer. Leave kg blank for bodyweight.' +
+          (swapped ? ' Swapped in for ' + esc(ex.home) + '.' : '') + '</p>') +
         '</div>';
       exList.appendChild(li);
     });
@@ -1493,11 +1660,19 @@
       rows[ri].done = !rows[ri].done;
       // Carry weight down to the next empty set to save typing
       if (rows[ri].done && rows[ri + 1] && !rows[ri + 1].w && rows[ri].w) rows[ri + 1].w = rows[ri].w;
+      var setsLeft = w.exercises.some(function (ex) {
+        return rowsFor(exName(ex, myMode())).some(function (r) { return !r.done && !r.skip; });
+      });
+      if (rows[ri].done && setsLeft) startRest(); else stopRest();
     } else if (act === 'add') {
       var prev = rows[rows.length - 1] || { w: '', r: '' };
       rows.push({ w: prev.w, r: prev.r, done: false });
     } else if (act === 'remove') {
       if (rows.length > 1) rows.pop();
+    } else if (act === 'skip') {
+      var nowSkip = !isSkipped(rows);
+      rows.forEach(function (r) { r.skip = nowSkip; if (nowSkip) r.done = false; });
+      openItems[name] = !nowSkip;
     }
     saveDraft();
     renderExercises(w, myMode());
@@ -1515,12 +1690,120 @@
     saveDraft();
   });
 
+  document.getElementById('exerciseList').addEventListener('focusout', function () {
+    // Short delay so a tap that caused this lands on its button first
+    if (renderWaiting) setTimeout(function () { if (renderWaiting && !typingSet()) render(); }, 350);
+  });
+
   document.getElementById('modeToggle').addEventListener('click', function (e) {
     var btn = e.target.closest('button');
     if (!btn) return;
     if (!currentUser) { openUserSheet(); return; }
     var mode = btn.getAttribute('data-mode');
     if (mode !== myMode()) dispatch({ action: 'setMode', user: currentUser, mode: mode });
+  });
+
+  /* ------------------------------------------------------------
+     REST TIMER
+     Starts when a set is ticked. Runs off the clock, so it stays right
+     if the app is closed or the phone locks. −15/+15 also set the
+     length used for the next rest.
+     ------------------------------------------------------------ */
+  var REST_LEN_KEY = 'gymApp_restSecs';
+  var REST_KEY     = 'gymApp_rest';
+  var rest = lsGet(REST_KEY, null);   // { end: ms, secs }
+  var restTick = null, restHide = null, audio = null, wakeLock = null;
+
+  function restLength() { return lsGet(REST_LEN_KEY, 90); }
+
+  function startRest() {
+    var secs = restLength();
+    rest = { end: Date.now() + secs * 1000, secs: secs };
+    lsSet(REST_KEY, rest);
+    // Phones only allow sound that is set up during a tap
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audio) audio = new AC();
+      if (audio && audio.state !== 'running') audio.resume().catch(function () {});
+    } catch (e) {}
+    runRest();
+  }
+  function runRest() {
+    clearInterval(restTick);
+    clearTimeout(restHide);
+    document.getElementById('restBar').className = 'rest-bar show';
+    document.getElementById('restLabel').textContent = 'Rest';
+    document.getElementById('restSkip').textContent = 'Skip';
+    document.querySelector('.app').classList.add('resting');
+    restTick = setInterval(drawRest, 250);
+    keepAwake();
+    drawRest();
+  }
+  function drawRest() {
+    if (!rest) return;
+    var ms = rest.end - Date.now();
+    if (ms <= 0) { finishRest(ms > -3000); return; }
+    var left = Math.ceil(ms / 1000);
+    document.getElementById('restTime').textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    document.getElementById('restFill').style.transform = 'scaleX(' + Math.min(1, ms / (rest.secs * 1000)) + ')';
+  }
+  function finishRest(onTime) {
+    if (!onTime) { stopRest(); return; }   // ended while the app was closed
+    clearInterval(restTick);
+    rest = null;
+    lsDel(REST_KEY);
+    document.getElementById('restBar').classList.add('over');
+    document.getElementById('restLabel').textContent = 'Rest over';
+    document.getElementById('restTime').textContent = 'Next set';
+    document.getElementById('restSkip').textContent = 'OK';
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    beep();
+    restHide = setTimeout(stopRest, 8000);
+  }
+  function stopRest() {
+    clearInterval(restTick);
+    clearTimeout(restHide);
+    rest = null;
+    lsDel(REST_KEY);
+    document.getElementById('restBar').className = 'rest-bar';
+    document.querySelector('.app').classList.remove('resting');
+    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+  }
+  function beep() {
+    if (!audio || audio.state !== 'running') return;
+    [0, 0.25].forEach(function (at) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.25, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + 0.2);
+    });
+  }
+  // Stops the screen locking during a rest, on phones that allow it
+  function keepAwake() {
+    if (!navigator.wakeLock || wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      if (!rest || wakeLock) { l.release().catch(function () {}); return; }
+      wakeLock = l;
+      l.addEventListener('release', function () { if (wakeLock === l) wakeLock = null; });
+    }).catch(function () {});
+  }
+
+  document.getElementById('restBar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rest]');
+    if (!b) return;
+    var by = b.getAttribute('data-rest');
+    if (by === 'skip' || !rest) { stopRest(); return; }
+    var secs = Math.min(600, Math.max(15, rest.secs + Number(by)));
+    rest.end += (secs - rest.secs) * 1000;
+    rest.secs = secs;
+    lsSet(REST_LEN_KEY, secs);
+    lsSet(REST_KEY, rest);
+    drawRest();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && rest) { drawRest(); if (rest) keepAwake(); }
   });
 
   /* ------------------------------------------------------------
@@ -1551,24 +1834,30 @@
     var mode = myMode();
     var sets = [];
     var prs = [];
+    var skippedNames = [], blankNames = [];
 
     w.exercises.forEach(function (ex) {
       var name = exName(ex, mode);
-      var rows = draft[name] || [];
+      var rows = rowsFor(name);
+      if (isSkipped(rows)) { skippedNames.push(name); return; }
       var n = 0, top = 0;
       rows.forEach(function (r) {
-        if (r.done && r.r !== '') {
+        if (parseInt(r.r, 10) > 0) {   // ticked or not
           n++;
           var wt = parseFloat(r.w) || 0;
           if (wt > top) top = wt;
           sets.push({ exercise: name, set: n, weight: wt, reps: parseInt(r.r, 10) || 0 });
         }
       });
+      if (!n) blankNames.push(name);
       var prevBest = bestWeight(currentUser, name);
       if (n && top > 0 && logsFor(currentUser, name).length && top > prevBest) {
         prs.push(name + ' · ' + fmtW(top) + ' (was ' + fmtW(prevBest) + ')');
       }
     });
+
+    if (!sets.length && !confirm('No reps are filled in, so nothing will be logged. Finish this workout anyway?')) return;
+    stopRest();
 
     var nextIndex = (idx + 1) % prog.days.length;
     var now = new Date().toISOString();
@@ -1596,6 +1885,10 @@
 
     document.getElementById('doneSub').textContent = w.name + ' complete' +
       (sets.length ? ' · ' + sets.length + ' set' + (sets.length === 1 ? '' : 's') + ' logged' : '');
+    document.getElementById('doneMissed').textContent = [
+      skippedNames.length ? 'Skipped: ' + skippedNames.join(', ') + '.' : '',
+      blankNames.length ? 'Not logged, no reps entered: ' + blankNames.join(', ') + '.' : ''
+    ].filter(Boolean).join(' ');
     document.getElementById('prList').innerHTML = prs.map(function (p) {
       return '<div class="pr-chip">🏆 New best: ' + esc(p) + '</div>';
     }).join('');
@@ -1672,7 +1965,7 @@
 
     var liftList = document.getElementById('liftList');
     if (!lifts.length) {
-      liftList.innerHTML = '<p class="empty">No lifts logged yet. Open an exercise on the workout screen, enter kg × reps and tick each set.</p>';
+      liftList.innerHTML = '<p class="empty">No lifts logged yet. Open an exercise on the workout screen, enter kg × reps, then mark the workout complete.</p>';
       return;
     }
     liftList.innerHTML = lifts.map(function (name) {
@@ -1887,6 +2180,7 @@
     lsSet(USER_KEY, name);
     loadDraft();
     openItems = {};
+    stopRest();
     progressUser = name;
     closeUserSheet();
     render();
@@ -2051,7 +2345,6 @@
 
   function renderBuilder() {
     if (!edit) return;
-    fillDatalists();
     var others = Object.keys(DATA.programs).filter(function (n) {
       var p = DATA.programs[n];
       return p && p.days && p.days.length;
@@ -2070,11 +2363,11 @@
       var cfg = SECTIONS[sec];
       var items = day[sec].map(function (it, i) {
         var fields = sec === 'exercises'
-          ? '<input data-f="home" list="dl-ex" placeholder="Exercise" value="' + esc(it.home) + '">' +
-            '<input data-f="gym" class="gym-in" list="dl-gym" placeholder="Commercial gym version (optional)" value="' + esc(it.gym) + '">' +
+          ? '<input data-f="home" ' + PICK + ' placeholder="Choose an exercise" value="' + esc(it.home) + '">' +
+            '<input data-f="gym" class="gym-in" ' + PICK + ' placeholder="Commercial gym version (optional)" value="' + esc(it.gym) + '">' +
             '<input data-f="sets" placeholder="Sets × reps, e.g. 3 × 10" value="' + esc(it.sets) + '">' +
             '<div class="lib-note">' + libNoteHtml(it) + '</div>'
-          : '<input data-f="name" list="' + (sec === 'warmup' ? 'dl-warm' : 'dl-stretch') + '" placeholder="' + (sec === 'warmup' ? 'Warm-up move' : 'Stretch') + '" value="' + esc(it.name) + '">' +
+          : '<input data-f="name" ' + PICK + ' placeholder="' + (sec === 'warmup' ? 'Choose a warm-up' : 'Choose a stretch') + '" value="' + esc(it.name) + '">' +
             '<input data-f="target" placeholder="' + (sec === 'warmup' ? 'What it’s for (optional)' : 'Target exercise or muscle (optional)') + '" value="' + esc(it.target) + '">';
         return '<div class="b-item" data-sec="' + sec + '" data-i="' + i + '">' +
           '<div class="b-fields">' + fields + '</div>' +
@@ -2180,7 +2473,7 @@
     if (act === 'add') {
       var secItems = document.querySelectorAll('.b-item[data-sec="' + btn.getAttribute('data-sec') + '"]');
       var last = secItems[secItems.length - 1];
-      if (last) last.querySelector('input').focus();
+      if (last) openPicker(last.querySelector('input'));
     }
   });
 
@@ -2218,6 +2511,171 @@
       refreshDerived();
     }, 350);
   });
+
+  /* ------------------------------------------------------------
+     LIBRARY PICKER
+     Tapping an exercise, machine, warm-up or stretch box opens a
+     searchable list. Anything not in the library can still be typed.
+     ------------------------------------------------------------ */
+  var PICK = 'data-pick readonly aria-haspopup="dialog"';
+  var pick = null;   // { sec, i, f, muscle }
+
+  function pickItems() {
+    var L = lib(), day = edit.days[editDay];
+    function exItem(name) {
+      var e = findEx(name);
+      return { name: name, muscles: e ? e.primary : [], all: e ? e.primary.concat(e.secondary) : [], extra: e ? e.equipment : '' };
+    }
+    if (pick.f === 'home') {
+      return L.exercises.map(function (e) {
+        var it = exItem(e.name);
+        if (e.gym) it.note = 'Gym: ' + e.gym;
+        return it;
+      });
+    }
+    if (pick.f === 'gym') {
+      var seen = {}, names = [];
+      L.exercises.map(function (e) { return e.gym; }).concat(
+        L.exercises.filter(function (e) { return /machine|cable|station/i.test(e.equipment); }).map(function (e) { return e.name; })
+      ).forEach(function (n) { if (n && !seen[lc(n)]) { seen[lc(n)] = 1; names.push(n); } });
+      var want = musclesOf(day.exercises[pick.i].home);
+      return names.map(function (n) { var it = exItem(n); it.match = overlap(it.muscles, want); return it; });
+    }
+    var worked = dayMuscles(day);
+    return (pick.sec === 'warmup' ? L.warmups : L.stretches).map(function (x) {
+      return { name: x.name, muscles: x.muscles, all: x.muscles, extra: '', note: x.note || x.hold, match: overlap(x.muscles, worked) };
+    });
+  }
+
+  function pickValue() { return edit.days[editDay][pick.sec][pick.i][pick.f] || ''; }
+
+  function renderPicker() {
+    var typed = document.getElementById('pickSearch').value.trim();
+    var words = lc(typed).split(/\s+/).filter(Boolean);
+    var cur = lc(pickValue());
+    var items = pickItems();
+    var exact = items.some(function (it) { return lc(it.name) === lc(typed); });
+
+    document.getElementById('pickTags').innerHTML = [''].concat(MUSCLES).map(function (m) {
+      return '<button class="tag' + (pick.muscle === m ? ' on' : '') + '" data-m="' + m + '" aria-pressed="' + (pick.muscle === m) + '">' + (m || 'All') + '</button>';
+    }).join('');
+
+    var shown = items.filter(function (it) {
+      if (pick.muscle && it.muscles.indexOf(pick.muscle) < 0) return false;
+      var hay = lc(it.name + ' ' + it.all.join(' ') + ' ' + it.extra);
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+    function row(it) {
+      var sub = [it.muscles.length ? '💪 ' + it.muscles.join(', ') : '', it.note].filter(Boolean).join(' · ');
+      var sel = lc(it.name) === cur;
+      return '<button class="pick-row' + (sel ? ' sel' : '') + '" data-name="' + esc(it.name) + '">' + esc(it.name) + (sel ? ' ✓' : '') +
+        (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+    }
+
+    var html = '';
+    if (typed && !exact) html += '<button class="pick-row special" data-name="' + esc(typed) + '">+ Use “' + esc(typed) + '”</button>';
+    if (pick.f === 'gym' && !typed) html += '<button class="pick-row special" data-name="">Same exercise at both gyms</button>';
+    var best = shown.filter(function (it) { return it.match; });
+    var rest = shown.filter(function (it) { return !it.match; });
+    if (best.length) {
+      html += '<div class="pick-group">' + (pick.f === 'gym' ? 'Works the same muscles' : 'Matches this day’s exercises') + '</div>' + best.map(row).join('');
+      if (rest.length) html += '<div class="pick-group">Everything else</div>';
+    }
+    html += rest.map(row).join('');
+    if (!shown.length) html += '<p class="empty" style="border:none">Nothing in the library matches' + (typed ? '. You can still use your own name above.' : ' that muscle.') + '</p>';
+    document.getElementById('pickList').innerHTML = html;
+  }
+
+  // Keep the sheet above the on-screen keyboard
+  function fitPicker() {
+    var vv = window.visualViewport, el = document.getElementById('pickSheet');
+    if (!vv || !pick) return;
+    el.style.top = vv.offsetTop + 'px';
+    el.style.height = vv.height + 'px';
+  }
+
+  function openPicker(input) {
+    var item = input.closest('.b-item');
+    pick = { sec: item.getAttribute('data-sec'), i: +item.getAttribute('data-i'), f: input.getAttribute('data-f'), muscle: '' };
+    document.getElementById('pickTitle').textContent =
+      pick.f === 'gym' ? 'Commercial gym version' : { exercises: 'Choose an exercise', warmup: 'Choose a warm-up', stretches: 'Choose a stretch' }[pick.sec];
+    var search = document.getElementById('pickSearch');
+    search.value = '';
+    search.placeholder = 'Search or type your own';
+    input.blur();
+    renderPicker();
+    document.getElementById('pickSheet').classList.add('show');
+    document.getElementById('pickTags').scrollLeft = 0;
+    document.getElementById('pickList').scrollTop = 0;
+    fitPicker();
+  }
+
+  function closePicker() {
+    pick = null;
+    document.getElementById('pickSearch').blur();
+    document.getElementById('pickSheet').classList.remove('show');
+  }
+
+  function applyPick(name) {
+    var p = pick, day = edit.days[editDay], data = day[p.sec][p.i], old = data[p.f];
+    var item = document.querySelector('.b-item[data-sec="' + p.sec + '"][data-i="' + p.i + '"]');
+    closePicker();
+    if (name === old) return;
+
+    function setField(f, v) {
+      var el = item.querySelector('[data-f="' + f + '"]');
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function autoTarget(n) {
+      var it = findIn(p.sec === 'warmup' ? lib().warmups : lib().stretches, n);
+      if (!it) return '';
+      return p.sec === 'warmup' ? (it.note || it.muscles.join(', ')) : stretchTargetFor(day, it);
+    }
+
+    if (p.f === 'home') {
+      // The old exercise's machine swap shouldn't stick to the new exercise
+      var was = findIn(lib().exercises, old);
+      if (was && was.gym && lc(was.gym) === lc(data.gym)) setField('gym', '');
+    } else if (p.f === 'name' && (autoTarget(name) || data.target === autoTarget(old))) {
+      // The old note described the old move
+      setField('target', autoTarget(name));
+    }
+    setField(p.f, name);
+    item.querySelector('[data-f="' + p.f + '"]').dispatchEvent(new Event('change', { bubbles: true }));
+    if (p.f === 'name') refreshDerived();
+  }
+
+  document.getElementById('builderBody').addEventListener('click', function (e) {
+    if (e.target.hasAttribute('data-pick')) openPicker(e.target);
+  });
+  document.getElementById('builderBody').addEventListener('keydown', function (e) {
+    if (e.target.hasAttribute('data-pick') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPicker(e.target); }
+  });
+  document.getElementById('pickSearch').addEventListener('input', function () {
+    renderPicker();
+    document.getElementById('pickList').scrollTop = 0;
+  });
+  document.getElementById('pickSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
+  document.getElementById('pickTags').addEventListener('click', function (e) {
+    var b = e.target.closest('.tag');
+    if (!b) return;
+    pick.muscle = b.getAttribute('data-m');
+    renderPicker();
+    document.getElementById('pickList').scrollTop = 0;
+  });
+  document.getElementById('pickList').addEventListener('click', function (e) {
+    var b = e.target.closest('.pick-row');
+    if (b) applyPick(b.getAttribute('data-name'));
+  });
+  document.getElementById('pickClose').addEventListener('click', closePicker);
+  document.getElementById('pickSheet').addEventListener('click', function (e) { if (e.target.id === 'pickSheet') closePicker(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pick) closePicker(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitPicker);
+    window.visualViewport.addEventListener('scroll', fitPicker);
+  }
 
   function cleanProgram(p) {
     function t(v) { return String(v || '').trim(); }
@@ -2279,6 +2737,7 @@
 
   document.getElementById('completeBtn').addEventListener('click', completeWorkout);
   document.getElementById('okBtn').addEventListener('click', function () { lastDone = null; showView('main'); });
+  document.getElementById('syncStatus').addEventListener('click', retryStuck);
   document.getElementById('undoBtn').addEventListener('click', undoComplete);
   document.getElementById('progressBtn').addEventListener('click', function () { showView('progress'); });
   document.getElementById('backBtn').addEventListener('click', function () { showView('main'); });
@@ -2296,11 +2755,11 @@
   }
 
   // Boot
-  fillDatalists();
   recompute();
   if (currentUser && !DATA.users[currentUser]) currentUser = null;
   loadDraft();
   render();
+  if (rest) runRest();
   setSync(syncState);
   flush().then(function () {
     if (currentUser && !DATA.users[currentUser]) { currentUser = null; render(); }
